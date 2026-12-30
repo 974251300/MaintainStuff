@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createDefaultState, recordHistoricalMaintenance, exportSnapshot, importSnapshot, updateEntity } from "../server/domain.js";
+
+test("historical backfill preserves plan, is idempotent and survives backup", () => {
+ const state = createDefaultState();
+ const schedule = state.preventiveSchedules[0];
+ const before = JSON.stringify(schedule);
+ const input = { completedDate: "2025-11-18", resolution: "实际更换滤芯", requestId: "backfill-test-request-0001", images: [] };
+ const first = recordHistoricalMaintenance(state, schedule, input);
+ assert.equal(first.ok,true,first.errors?.join(";"));
+ assert.equal(JSON.stringify(schedule),before);
+ const count = state.workOrders.length;
+ assert.equal(recordHistoricalMaintenance(state,schedule,input).ok,true);
+ assert.equal(state.workOrders.length,count);
+ assert.equal(recordHistoricalMaintenance(state,schedule,{...input,requestId:"backfill-test-request-0002"}).status,409);
+ assert.equal(recordHistoricalMaintenance(state,schedule,{...input,completedDate:"2025-11-17",resolution:""}).ok,false);
+ const row = state.workOrders.find(row=>row.backfillRequestId===input.requestId);
+ assert.equal(row.historicalBackfill,true);
+ assert.equal(row.completedDate,"2025-11-18");
+ assert.ok(row.createdAt);
+ const updated = updateEntity(state,"workOrders",row.id,{historicalBackfill:false,backfillBasis:"tampered"});
+ assert.equal(updated.ok,true,updated.errors?.join(";"));
+ assert.equal(row.historicalBackfill,true);
+ assert.ok(!row.backfillBasis);
+ const target=createDefaultState();
+ const restored=importSnapshot(target,exportSnapshot(state));
+ assert.equal(restored.ok,true,restored.errors?.join(";"));
+ assert.equal(target.workOrders.find(r=>r.id===row.id).historicalBackfill,true);
+});

@@ -7,7 +7,7 @@ export const ALL_ROLES = Object.freeze([
   "Viewer"
 ]);
 
-const allCollections = Object.freeze(["assets", "workOrders", "preventiveSchedules", "inspections", "parts", "assetSpareParts", "meterReadings"]);
+const allCollections = Object.freeze(["assets", "workOrders", "repairRecords", "preventiveSchedules", "inspections", "parts", "assetSpareParts", "meterReadings"]);
 const allActions = Object.freeze([
   "mark-asset-down", "return-asset-service", "approve-work-order", "schedule-work-order",
   "start-work-order", "hold-work-order", "complete-work-order", "cancel-work-order",
@@ -51,17 +51,41 @@ const roleMatrix = Object.freeze({
   Viewer: Object.freeze({ workspace: false, fullData: false, create: [], edit: [], lifecycle: [], export: [], actions: [] })
 });
 
+export const VIEW_PERMISSIONS = Object.freeze({ calendar: "view:planCalendar", historyCalendar: "view:historyCalendar", assets: "view:assets", maintenanceRecords: "view:maintenanceRecords", inspections: "view:inspections", repairRecords: "view:repairRecords", parts: "view:parts", activity: "view:activity" });
+export function canViewPage(identity, view) {
+  if (view === "permissions") return Boolean(identity?.systemOwner);
+  return !VIEW_PERMISSIONS[view] || hasPermission(identity, VIEW_PERMISSIONS[view]);
+}
+
 export const PERMISSION_GROUPS = Object.freeze([
+  { label: "页面查看", items: [["view:assets", "查看设备管理"], ["view:maintenanceRecords", "查看维护记录"], ["view:inspections", "查看点检记录"], ["view:repairRecords", "查看维修记录"], ["view:parts", "查看备件"], ["view:activity", "查看活动记录"]] },
+  { label: "日历查看", items: [["view:planCalendar", "查看计划表"], ["view:historyCalendar", "查看日期表"]] },
+  { label: "点检事项", items: [["configure:inspectionTemplates", "配置设备点检事项"]] },
+  { label: "维护记录", items: [["create:maintenanceRecords", "新增当天维护记录"], ["backfill:maintenanceRecords", "补录历史维护记录"], ["edit:maintenanceRecords", "修改维护记录"], ["delete:maintenanceRecords", "删除维护记录"]] },
   { label: "系统与数据", items: [["workspace", "修改工作区设置（仅所有者）"], ["fullData", "完整备份与恢复（仅所有者）"], ["manage:users", "管理低等级账号"]] },
-  { label: "设备", items: [["create:assets", "新增设备"], ["edit:assets", "编辑设备"], ["lifecycle:assets", "归档设备"], ["export:assets", "导出设备"]] },
+  { label: "设备", items: [["create:assets", "新增设备"], ["edit:assets", "编辑设备"], ["lifecycle:assets", "归档设备"], ["purge:assets", "永久删除设备及关联记录"], ["export:assets", "导出设备"]] },
   { label: "维护事项", items: [["create:preventiveSchedules", "新增维护事项"], ["edit:preventiveSchedules", "编辑维护事项"], ["lifecycle:preventiveSchedules", "归档维护事项"], ["export:preventiveSchedules", "导出维护事项"]] },
+  { label: "维修记录", items: [["create:repairRecords", "新增维修记录"], ["edit:repairRecords", "编辑维修记录"], ["lifecycle:repairRecords", "删除维修记录"], ["export:repairRecords", "导出维修记录"]] },
   { label: "备用件", items: [["create:parts", "新增备件"], ["edit:parts", "编辑备件"], ["lifecycle:parts", "删除备件"], ["export:parts", "导出备件"], ["create:assetSpareParts", "添加设备备用件"], ["edit:assetSpareParts", "编辑设备备用件"], ["lifecycle:assetSpareParts", "移除设备备用件"]] },
   { label: "点检与其他记录", items: [["create:inspections", "填写点检"], ["edit:inspections", "修改点检"], ["lifecycle:inspections", "归档点检"], ["export:inspections", "导出点检"], ["create:workOrders", "新建工单"], ["edit:workOrders", "编辑工单"], ["lifecycle:workOrders", "归档工单"], ["export:workOrders", "导出工单"], ["create:meterReadings", "新增计量"], ["edit:meterReadings", "编辑计量"], ["lifecycle:meterReadings", "归档计量"], ["export:meterReadings", "导出计量"], ["export:assetSpareParts", "导出设备备用件"]] },
   { label: "业务操作", items: allActions.map((key) => [`action:${key}`, key]) }
 ]);
 
-export const PERMISSION_CATALOG_VERSION = 2;
+export const PERMISSION_CATALOG_VERSION = 8;
 export const ALL_PERMISSIONS = Object.freeze([...new Set(PERMISSION_GROUPS.flatMap((group) => group.items.map(([key]) => key)))]);
+
+export function assetRemovalCounts(state, asset) {
+  const counts = { inspectionItems: asset.inspectionTemplate?.items?.length || 0 };
+  for (const key of ["preventiveSchedules", "workOrders", "inspections", "repairRecords", "assetSpareParts", "meterReadings"]) {
+    counts[key] = (state[key] || []).filter(row => row.assetId === asset.id).length;
+  }
+  return counts;
+}
+
+export function isMaintenanceRecord(row) {
+  return Boolean(row?.status === "Completed" && row.completedDate &&
+    (row.workType === "Preventive" || row.maintenancePlanVersion || row.adHocMaintenance));
+}
 
 // Keep permission keys stable. If a key is renamed, add oldKey: newKey here so
 // persisted profiles and older backups continue to grant the intended action.

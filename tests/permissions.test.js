@@ -6,7 +6,7 @@ import { handleApi } from "../server/routes.js";
 import { readDb } from "../server/store.js";
 import { collectionKeys, exportSnapshot, importSnapshot } from "../server/domain.js";
 import { identityFor, updatePermissionProfile } from "../server/auth.js";
-import { ALL_PERMISSIONS, PERMISSION_GROUPS } from "../public/contracts.js";
+import { ALL_PERMISSIONS, PERMISSION_GROUPS, hasPermission, canViewPage } from "../public/contracts.js";
 import { APP_CONFIG } from "../server/config.js";
 
 const directory = await mkdtemp(path.join(process.cwd(), ".test-permissions-"));
@@ -86,6 +86,17 @@ test("dynamic A identities govern mutations and survive backup", async () => {
   assert.equal((await request(`/api/auth/users/${worker.id}/approve`, "POST", { level: "A5", accessScope: { factories: ["南厂"], workshops: [] } }, owner.cookie)).status, 200);
   const login = await request("/api/auth/login", "POST", { username: "worker", password: "worker1234" });
   assert.equal(login.status, 200);
+  assert.equal((await request("/api/maintenance-records/backfill", "POST", {}, login.cookie)).status, 403);
+  assert.equal((await request("/api/calendars/plan", "GET", null, owner.cookie)).status, 200);
+  assert.equal((await request("/api/calendars/history", "GET", null, owner.cookie)).status, 200);
+  assert.equal((await request("/api/calendars/plan", "GET", null, login.cookie)).status, 403);
+  assert.equal((await request("/api/calendars/history", "GET", null, login.cookie)).status, 403);
+  await request("/api/auth/permissions/A5", "PUT", { permissions: ["view:historyCalendar"] }, owner.cookie);
+  assert.equal((await request("/api/calendars/history", "GET", null, login.cookie)).status, 200);
+  assert.equal((await request("/api/calendars/plan", "GET", null, login.cookie)).status, 403);
+  await request("/api/auth/permissions/A5", "PUT", { permissions: [] }, owner.cookie);
+  assert.equal((await request("/api/calendars/history", "GET", null, login.cookie)).status, 403);
+
 
   assert.equal((await request("/api/assets", "POST", {}, login.cookie)).status, 403);
   assert.equal((await request("/api/auth/permissions", "GET", null, login.cookie)).status, 403);
@@ -141,4 +152,17 @@ test("dynamic A identities govern mutations and survive backup", async () => {
   assert.equal(identityFor(futureState.users.find((user) => user.id === worker.id), futureState).effectivePermissions.includes("future:feature"), false);
   assert.equal(updatePermissionProfile(futureState, "A123456", { permissions: [] }, owner.value.user).ok, true);
   assert.deepEqual(futureState.permissionProfiles.A123456, ["future:feature"]);
+});
+
+test("owner implicitly owns future capabilities while ordinary A4 uses explicit page grants", () => {
+  const owner = identityFor({ id: "owner-test", realName: "石睿", level: "A4", systemOwner: true }, { permissionProfiles: { A4: [] } });
+  assert.equal(hasPermission(owner, "future:capability"), true);
+  assert.deepEqual(owner.effectivePermissions, [...ALL_PERMISSIONS]);
+  const ordinary = { level: "A4", effectivePermissions: ["view:inspections"] };
+  assert.equal(canViewPage(ordinary, "inspections"), true);
+  for (const page of ["assets", "maintenanceRecords", "repairRecords", "calendar", "historyCalendar", "parts", "activity"]) {
+    assert.equal(canViewPage(ordinary, page), false);
+    assert.equal(canViewPage(owner, page), true);
+  }
+  assert.equal(canViewPage(ordinary, "permissions"), false);
 });

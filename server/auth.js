@@ -186,7 +186,7 @@ function checkAccountAction(state, id, actor) {
 
 export function identityFor(user, state) {
   const profile = Array.isArray(state?.permissionProfiles?.[user.level]) ? state.permissionProfiles[user.level] : defaultPermissionsForRole(user.role);
-  const effectivePermissions = normalizePersistedPermissions([...profile, ...(user.permissions || [])]).filter((item) => ALL_PERMISSIONS.includes(item));
+  const effectivePermissions = user.systemOwner ? [...ALL_PERMISSIONS] : normalizePersistedPermissions([...profile, ...(user.permissions || [])]).filter((item) => ALL_PERMISSIONS.includes(item));
   return { userId: user.id, userName: user.realName, username: user.username, level: user.level, role: user.role, effectivePermissions, accessScope: normalizeAccessScope(user.accessScope), systemOwner: Boolean(user.systemOwner) };
 }
 

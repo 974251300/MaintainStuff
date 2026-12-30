@@ -6,11 +6,18 @@ import {
   archiveEntity,
   collectionKeys,
   createEntity,
-  deleteEntity,
+  deleteEntity, purgeAsset,
   exportSnapshot,
   getCollectionConfig,
   importSnapshot,
+  recordMaintenanceWork,
+  recordAdHocMaintenance,
+  recordHistoricalMaintenance,
+  recordInspection,
+  editInspectionRecord,
+  saveInspectionTemplate,
   shapeState,
+  todayIso,
   toCsv,
   updateEntity,
   updateSession,
@@ -18,6 +25,7 @@ import {
   restoreEntity
 } from "./domain.js";
 import { readDb, writeDb } from "./store.js";
+import { inspectionPhotoIds, prepareInspectionPhotos, readInspectionPhoto, restoreInspectionPhotos, writeInspectionPhotos } from "./inspection-media.js";
 import {
   approveUser,
   authStatus,
@@ -45,6 +53,7 @@ import {
   PERMISSION_GROUPS,
   compareRecords,
   hasPermission,
+  isMaintenanceRecord,
   matchesFilterValue,
   secondaryFilterFields,
   recordSearchText
@@ -186,6 +195,15 @@ export async function handleApi(req, res, url) {
       });
     }
 
+    const calendarAccess = url.pathname.match(/^\/api\/calendars\/(plan|history)$/);
+    if (req.method === "GET" && calendarAccess) {
+      const context = await readAuthorized(req, allRoles);
+      if (!context.ok) return sendJson(res, context.status, { errors: context.errors });
+      const permission = calendarAccess[1] === "plan" ? "view:planCalendar" : "view:historyCalendar";
+      if (!hasPermission(context.identity, permission)) return sendJson(res, 403, { errors: ["当前身份没有查看此日历的权限。"] });
+      return sendJson(res, 200, { allowed: true });
+    }
+
     if (req.method === "GET" && url.pathname === "/api/state") {
       const context = await readAuthorized(req, allRoles);
       if (!context.ok) return sendJson(res, context.status, { errors: context.errors });
@@ -195,11 +213,55 @@ export async function handleApi(req, res, url) {
       return sendJson(res, 200, value);
     }
 
+    const inspectionPhoto = url.pathname.match(/^\/api\/inspection-photos\/([a-f0-9]{64})$/);
+    if (req.method === "GET" && inspectionPhoto) {
+      const context = await readAuthorized(req, allRoles);
+      if (!context.ok) return sendJson(res, context.status, { errors: context.errors });
+      const id = inspectionPhoto[1];
+      if (inspectionPhotoIds(scopeState(context.db, context.identity)).has(id)) {
+        try {
+          const { bytes, mime } = await readInspectionPhoto(id);
+          res.writeHead(200, { "content-type": mime, "content-length": bytes.length, "cache-control": "private, no-store", "x-content-type-options": "nosniff" });
+          return res.end(bytes);
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      }
+      return sendJson(res, 404, { errors: ["点检照片不存在。"] });
+    }
+
+    const inspectionRoute = url.pathname.match(/^\/api\/assets\/([^/]+)\/(inspection-template|inspection-report)$/);
+    if (inspectionRoute && ((req.method === "PUT" && inspectionRoute[2] === "inspection-template") ||
+        (req.method === "POST" && inspectionRoute[2] === "inspection-report"))) {
+      const id = decodePathId(inspectionRoute[1]);
+      if (!id.ok) return sendJson(res, 400, { errors: id.errors });
+      const template = inspectionRoute[2] === "inspection-template";
+      return await mutate(req, res, template ? "configure:inspectionTemplates" : "create:inspections", async (db, identity) => {
+        const asset = db.assets.find((row) => row.id === id.value);
+        if (!asset || !canAccessRecord(db, identity, "assets", asset, "write")) return scopeDenied();
+        const body = await readJson(req) || {};
+        const allowed = new Set((asset.inspectionTemplate?.items || []).flatMap((item) => item.referencePhotos.map((photo) => photo.id)));
+        const { items, media } = prepareInspectionPhotos(body.items, template ? "referencePhotos" : "photos", template ? 1 : 3, template ? allowed : new Set());
+        const result = template ? saveInspectionTemplate(db, asset, { ...body, items }) : recordInspection(db, asset, { ...body, items });
+        if (result.ok) await writeInspectionPhotos(media);
+        return result;
+      });
+    }
+
     if (req.method === "GET" && url.pathname === "/api/export/all.json") {
       const context = await readAuthorized(req, "fullData");
       if (!context.ok) return sendJson(res, context.status, { errors: context.errors });
       if (!context.identity.systemOwner && !context.proxyIdentity) return sendJson(res, 403, { errors: ["完整备份仅限系统所有者。"] });
-      return download(res, `${APP_CONFIG.slug}-workspace.json`, "application/json", `${JSON.stringify(exportSnapshot(context.db), null, 2)}\n`);
+      const snapshot = exportSnapshot(context.db);
+      const ids = inspectionPhotoIds(snapshot);
+      if (ids.size) {
+        snapshot.inspectionMedia = {};
+        for (const id of ids) {
+          const { bytes, mime } = await readInspectionPhoto(id);
+          snapshot.inspectionMedia[id] = `data:${mime};base64,${bytes.toString("base64")}`;
+        }
+      }
+      return download(res, `${APP_CONFIG.slug}-workspace.json`, "application/json", `${JSON.stringify(snapshot, null, 2)}\n`);
     }
 
     const exportMatch = url.pathname.match(/^\/api\/export\/([a-zA-Z0-9]+)\.(json|csv)$/);
@@ -214,7 +276,13 @@ export async function handleApi(req, res, url) {
     }
 
     if (req.method === "POST" && url.pathname === "/api/import") {
-      return await mutate(req, res, "fullData", async (db, identity) => identity.systemOwner ? importSnapshot(db, await readJson(req)) : scopeDenied("完整恢复仅限系统所有者。"));
+      return await mutate(req, res, "fullData", async (db, identity) => {
+        if (!identity.systemOwner) return scopeDenied("完整恢复仅限系统所有者。");
+        const snapshot = await readJson(req);
+        const result = importSnapshot(db, snapshot);
+        if (result.ok) await restoreInspectionPhotos(db, snapshot.inspectionMedia);
+        return result;
+      });
     }
 
     if (req.method === "PATCH" && url.pathname === "/api/workspace") {
@@ -226,6 +294,50 @@ export async function handleApi(req, res, url) {
     }
 
     const actionMatch = url.pathname.match(/^\/api\/actions\/([^/]+)$/);
+    const maintenanceReport = url.pathname.match(/^\/api\/preventiveSchedules\/([^/]+)\/record-work$/);
+    if (req.method === "POST" && url.pathname === "/api/maintenance-records/backfill") {
+      return await mutate(req, res, "backfill:maintenanceRecords", async (db, identity) => {
+        const body = await readJson(req) || {};
+        const schedule = db.preventiveSchedules.find(row => row.id === body.scheduleId);
+        if (!schedule || !canAccessRecord(db, identity, "preventiveSchedules", schedule, "write")) return scopeDenied();
+        return recordHistoricalMaintenance(db, schedule, body);
+      });
+    }
+    if (req.method === "POST" && url.pathname === "/api/maintenance-records") {
+      return await mutate(req, res, null, async (db, identity) => {
+        const body = await readJson(req) || {};
+        const denied = maintenanceWriteDenied(db, identity, body.completedDate);
+        if (denied) return denied;
+        const asset = db.assets.find((row) => row.id === body.assetId);
+        if (!asset || !canAccessRecord(db, identity, "assets", asset, "write")) return scopeDenied();
+        return recordAdHocMaintenance(db, asset.id, body);
+      });
+    }
+    if (req.method === "POST" && maintenanceReport) {
+      return await mutate(req, res, null, async (db, identity) => {
+        const body = await readJson(req) || {};
+        const denied = maintenanceWriteDenied(db, identity, body.completedDate);
+        if (denied) return denied;
+        const schedule = db.preventiveSchedules.find((row) => row.id === maintenanceReport[1]);
+        if (!canAccessRecord(db, identity, "preventiveSchedules", schedule, "write") || !schedule) return scopeDenied();
+        return recordMaintenanceWork(db, schedule, body);
+      });
+    }
+    const maintenanceItem = url.pathname.match(/^\/api\/maintenance-records\/([^/]+)$/);
+    if (maintenanceItem && ["PATCH", "DELETE"].includes(req.method)) {
+      const id = decodePathId(maintenanceItem[1]);
+      if (!id.ok) return sendJson(res, 400, { errors: id.errors });
+      const deleting = req.method === "DELETE";
+      return await mutate(req, res, deleting ? "delete:maintenanceRecords" : "edit:maintenanceRecords", async (db, identity) => {
+        const row = db.workOrders.find((work) => work.id === id.value);
+        if (!isMaintenanceRecord(row) || row.archivedAt || !canAccessRecord(db, identity, "workOrders", row, "write")) return scopeDenied("维护记录不存在或不在你的管理范围内。");
+        if (deleting) return archiveEntity(db, "workOrders", row.id);
+        const input = await readJson(req) || {};
+        const patch = Object.fromEntries(["resolution", "technician", "images"].filter((field) => Object.hasOwn(input, field)).map((field) => [field, input[field]]));
+        if (patch.technician === "") patch.technician = row.technician;
+        return updateEntity(db, "workOrders", row.id, patch);
+      });
+    }
     if (req.method === "POST" && actionMatch) {
       const actionKey = actionMatch[1];
       return await mutate(req, res, `action:${actionKey}`, async (db, identity) => {
@@ -233,6 +345,9 @@ export async function handleApi(req, res, url) {
         const action = APP_CONFIG.actions.find((item) => item.key === actionKey);
         const row = (db[action?.collection] || []).find((item) => item.id === body.id);
         if (!action || !canAccessRecord(db, identity, action.collection, row, "write")) return scopeDenied();
+        if (action.type === "completeWorkOrder" && (row?.workType === "Preventive" || row?.preventiveScheduleId)) {
+          return scopeDenied("请从维护记录入口登记计划维护。");
+        }
         if (body.workOrderId && !canAccessRecord(db, identity, "workOrders", db.workOrders.find((item) => item.id === body.workOrderId), "write")) return scopeDenied();
         if (body.partId && !canAccessRecord(db, identity, "parts", db.parts.find((item) => item.id === body.partId), "write")) return scopeDenied();
         return applyWorkflowAction(db, actionKey, body);
@@ -255,12 +370,27 @@ export async function handleApi(req, res, url) {
       if (req.method === "PATCH" && !operation) return await mutate(req, res, `edit:${collectionKey}`, async (db, identity) => {
         const row = (db[collectionKey] || []).find((item) => item.id === id.value);
         const body = await readJson(req);
+        if (collectionKey === "workOrders" && (isMaintenanceRecord(row) || isMaintenanceRecord({ ...row, ...body }))) return scopeDenied("请从维护记录入口修改此记录。");
+        if (collectionKey === "inspections" && row?.inspectionAnswers?.length) {
+          return canAccessRecord(db, identity, collectionKey, row, "write") ? editInspectionRecord(db, row, body) : scopeDenied();
+        }
         if (!canAccessRecord(db, identity, collectionKey, row, "write") || !canAccessRecord(db, identity, collectionKey, { ...row, ...body }, "write") || !referencesInScope(db, identity, body)) return scopeDenied();
         return updateEntity(db, collectionKey, id.value, body);
       });
+      if (collectionKey === "assets" && req.method === "DELETE" && !operation) {
+        return await mutate(req, res, "purge:assets", async (db, identity) => {
+          const asset = db.assets.find(row => row.id === id.value);
+          if (!asset || !canAccessRecord(db, identity, "assets", asset, "write")) return scopeDenied();
+          return purgeAsset(db, asset, await readJson(req));
+        });
+      }
       if (req.method === "DELETE" && !operation) return await mutate(req, res, `lifecycle:${collectionKey}`, async (db, identity) => canAccessRecord(db, identity, collectionKey, (db[collectionKey] || []).find((item) => item.id === id.value), "write") ? deleteEntity(db, collectionKey, id.value) : scopeDenied());
-      if (req.method === "POST" && operation === "archive") return await mutate(req, res, `lifecycle:${collectionKey}`, async (db, identity) => canAccessRecord(db, identity, collectionKey, (db[collectionKey] || []).find((item) => item.id === id.value), "write") ? archiveEntity(db, collectionKey, id.value) : scopeDenied());
-      if (req.method === "POST" && operation === "restore") return await mutate(req, res, `lifecycle:${collectionKey}`, async (db, identity) => canAccessRecord(db, identity, collectionKey, (db[collectionKey] || []).find((item) => item.id === id.value), "write") ? restoreEntity(db, collectionKey, id.value) : scopeDenied());
+      if (req.method === "POST" && operation) return await mutate(req, res, `lifecycle:${collectionKey}`, async (db, identity) => {
+        const row = (db[collectionKey] || []).find((item) => item.id === id.value);
+        if (collectionKey === "workOrders" && isMaintenanceRecord(row)) return scopeDenied("请从维护记录入口管理此记录。");
+        if (!canAccessRecord(db, identity, collectionKey, row, "write")) return scopeDenied();
+        return operation === "archive" ? archiveEntity(db, collectionKey, id.value) : restoreEntity(db, collectionKey, id.value);
+      });
       if (req.method === "GET" && !operation) {
         const context = await readAuthorized(req, allRoles);
         if (!context.ok) return sendJson(res, context.status, { errors: context.errors });
@@ -472,6 +602,13 @@ function requestError(status, publicMessage) {
   error.status = status;
   error.publicMessage = publicMessage;
   return error;
+}
+
+function maintenanceWriteDenied(db, identity, completedDate) {
+  const backfill = typeof completedDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(completedDate) && completedDate < todayIso(db);
+  const key = backfill ? "backfill:maintenanceRecords" : "create:maintenanceRecords";
+  if (!hasPermission(identity, key)) return scopeDenied(backfill ? "当前身份没有补录历史维护记录的权限。" : "当前身份没有新增当天维护记录的权限。");
+  return null;
 }
 
 function scopeDenied(message = "该记录不在你的管理范围内。") {

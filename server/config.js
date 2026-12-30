@@ -70,7 +70,8 @@ export const APP_CONFIG = {
         { name: "warrantyDate", label: "保修截止日期", type: "date" },
         { name: "meterValue", label: "当前计量值", type: "number", required: false, min: 0, max: 1000000000000, step: 0.01 },
         { name: "meterUnit", label: "计量单位", type: "select", options: meterUnits, required: false },
-        { name: "documentationUri", label: "文档地址", type: "url" }
+        { name: "documentationUri", label: "文档地址", type: "url" },
+        { name: "inspectionTemplate", label: "点检事项", type: "inspectionTemplate", generated: true }
       ]
     },
     {
@@ -106,7 +107,42 @@ export const APP_CONFIG = {
         { name: "downtimeHours", label: "Downtime hours", type: "number", required: true, min: 0, max: 100000, step: 0.25, default: 0 },
         { name: "findings", label: "Findings", type: "textarea", maxLength: 3000 },
         { name: "resolution", label: "Resolution / completion notes", type: "textarea", maxLength: 3000 },
-        { name: "evidenceUri", label: "Evidence URI", type: "url" }
+        { name: "evidenceUri", label: "Evidence URI", type: "url" },
+        { name: "maintenancePlanVersion", label: "方案版本", type: "text", maxLength: 40, generated: true },
+        { name: "historicalBackfill", label: "历史补录", type: "boolean", default: false, generated: true },
+        { name: "backfillRecordedBy", label: "补录人", type: "text", maxLength: 100, generated: true },
+        { name: "backfillBasis", label: "补录依据", type: "text", maxLength: 1000, generated: true },
+        { name: "backfillRequestId", label: "补录请求标识", type: "text", maxLength: 80, generated: true },
+        { name: "adHocMaintenance", label: "临时维护", type: "boolean", default: false, generated: true },
+        { name: "images", label: "现场图片", type: "repairImages", default: [] }
+      ]
+    },
+    {
+      key: "repairRecords",
+      label: "维修记录",
+      navLabel: "维修记录",
+      singular: "Repair record",
+      prefix: "repair",
+      icon: "work",
+      description: "设备故障与维修经过。",
+      displayField: "title",
+      defaultSort: "reportedDate:desc",
+      tableFields: ["reportedDate", "assetId", "title", "result"],
+      filters: ["assetId", "result"],
+      fields: [
+        { name: "assetId", label: "设备", type: "relation", collection: "assets", required: true },
+        { name: "title", label: "维修记录标题", type: "text", required: true, maxLength: 180 },
+        { name: "reportedDate", label: "故障发现日期", type: "date", required: true },
+        { name: "symptom", label: "异常现象", type: "textarea", required: true, maxLength: 3000 },
+        { name: "cause", label: "故障原因", type: "textarea", maxLength: 3000 },
+        { name: "repairAction", label: "维修过程", type: "textarea", maxLength: 5000 },
+        { name: "diagnosisNotes", label: "排查过程（怀疑什么 → 查到什么 → 确认、排除或待确认）", type: "textarea", maxLength: 5000 },
+        { name: "usedItems", label: "使用物品", type: "textarea", maxLength: 3000 },
+        { name: "technician", label: "维修人员", type: "text", maxLength: 180 },
+        { name: "repairDate", label: "维修日期", type: "date" },
+        { name: "result", label: "处理结果", type: "select", options: ["已修复", "暂时恢复", "未修复"] },
+        { name: "followUp", label: "后续注意事项", type: "textarea", maxLength: 3000 },
+        { name: "images", label: "维修图片", type: "repairImages", default: [] }
       ]
     },
     {
@@ -133,33 +169,35 @@ export const APP_CONFIG = {
         { name: "lastMeter", label: "Last completed meter", type: "number", required: true, min: 0, max: 1000000000000, step: 0.01 },
         { name: "nextMeter", label: "Next due meter", type: "number", required: true, min: 0, max: 1000000000000, step: 0.01 },
         { name: "owner", label: "Plan owner", type: "text", required: true, maxLength: 100 },
-        { name: "procedure", label: "Procedure", type: "textarea", required: true, maxLength: 4000 }
+        { name: "procedure", label: "Procedure", type: "textarea", required: true, maxLength: 4000 },
+        { name: "planVersion", label: "方案版本", type: "text", maxLength: 40, generated: true }
       ]
     },
     {
       key: "inspections",
-      label: "Inspections",
-      navLabel: "Inspections",
-      singular: "Inspection",
+      label: "点检记录",
+      navLabel: "点检记录",
+      singular: "点检记录",
       prefix: "ins",
       icon: "inspection",
       description: "Record inspection evidence, scoring, failed checks, and corrective follow-up.",
       displayField: "template",
       defaultSort: "inspectionDate:desc",
-      tableFields: ["template", "assetId", "result", "score", "inspectionDate"],
+      tableFields: ["inspectionDate", "assetId", "template", "result", "inspector"],
       filters: ["result", "inspector", "assetId", "template"],
       fields: [
-        { name: "template", label: "Inspection template", type: "text", required: true, maxLength: 160 },
+        { name: "template", label: "点检事项", type: "text", required: true, maxLength: 160 },
         { name: "assetId", label: "Asset", type: "relation", collection: "assets", required: true },
         { name: "workOrderId", label: "Work order", type: "relation", collection: "workOrders" },
         { name: "followUpWorkOrderId", label: "Follow-up work order", type: "relation", collection: "workOrders", computed: true },
-        { name: "inspector", label: "Inspector", type: "text", required: true, maxLength: 100 },
-        { name: "inspectionDate", label: "Inspection date", type: "date", required: true },
+        { name: "inspector", label: "点检人员", type: "text", required: true, maxLength: 100 },
+        { name: "inspectionDate", label: "点检日期", type: "date", required: true },
         { name: "result", label: "Result", type: "select", options: ["Pass", "Conditional", "Fail"], required: true },
         { name: "score", label: "Score", type: "number", required: true, min: 0, max: 100, step: 1 },
         { name: "failedChecks", label: "Failed checks", type: "textarea", maxLength: 2000 },
         { name: "notes", label: "Inspection notes", type: "textarea", maxLength: 3000 },
-        { name: "evidenceUri", label: "Evidence URI", type: "url" }
+        { name: "evidenceUri", label: "Evidence URI", type: "url" },
+        { name: "inspectionAnswers", label: "点检明细", type: "inspectionAnswers", generated: true, default: [] }
       ]
     },
     {

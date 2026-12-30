@@ -6,18 +6,70 @@
     "username": "sr974251300",
     "level": "A4",
     "effectivePermissions": [
+      "view:assets",
+      "view:maintenanceRecords",
+      "view:inspections",
+      "view:repairRecords",
+      "view:parts",
+      "view:activity",
+      "view:planCalendar",
+      "view:historyCalendar",
+      "configure:inspectionTemplates",
+      "create:maintenanceRecords",
+      "backfill:maintenanceRecords",
+      "edit:maintenanceRecords",
+      "delete:maintenanceRecords",
+      "workspace",
+      "fullData",
+      "manage:users",
+      "create:assets",
+      "edit:assets",
+      "lifecycle:assets",
+      "purge:assets",
+      "export:assets",
+      "create:preventiveSchedules",
+      "edit:preventiveSchedules",
+      "lifecycle:preventiveSchedules",
+      "export:preventiveSchedules",
+      "create:repairRecords",
+      "edit:repairRecords",
+      "lifecycle:repairRecords",
+      "export:repairRecords",
+      "create:parts",
+      "edit:parts",
+      "lifecycle:parts",
+      "export:parts",
+      "create:assetSpareParts",
+      "edit:assetSpareParts",
+      "lifecycle:assetSpareParts",
       "create:inspections",
       "edit:inspections",
+      "lifecycle:inspections",
       "export:inspections",
+      "create:workOrders",
+      "edit:workOrders",
+      "lifecycle:workOrders",
       "export:workOrders",
       "create:meterReadings",
       "edit:meterReadings",
+      "lifecycle:meterReadings",
       "export:meterReadings",
+      "export:assetSpareParts",
+      "action:mark-asset-down",
+      "action:return-asset-service",
+      "action:approve-work-order",
+      "action:schedule-work-order",
       "action:start-work-order",
       "action:hold-work-order",
       "action:complete-work-order",
+      "action:cancel-work-order",
       "action:issue-part-to-work",
+      "action:generate-pm-work",
+      "action:pause-pm",
+      "action:resume-pm",
       "action:raise-inspection-follow-up",
+      "action:restock-part",
+      "action:issue-part",
       "action:apply-meter-reading"
     ],
     "accessScope": {
@@ -37,229 +89,13 @@
     "defaultLaborRate": 95,
     "currency": "USD",
     "workOrderPrefix": "MNT",
-    "nextWorkOrderNumber": 1047,
-    "timezone": "America/Detroit",
+    "nextWorkOrderNumber": 1051,
+    "timezone": "Asia/Shanghai",
     "criticalityPolicy": "Critical assets stop production or protect life safety. High assets constrain throughput. Medium assets have a documented workaround. Low assets have no immediate operational impact.",
     "createdAt": "2026-01-02T13:00:00.000Z",
     "updatedAt": "2026-10-20T12:04:11.557Z"
   },
   "assets": [
-    {
-      "id": "ast_compressor_7",
-      "assetTag": "UTIL-AC-007",
-      "name": "Air 测试数据",
-      "site": "地球",
-      "status": "Retired",
-      "criticality": "Critical",
-      "location": "Utility mezzanine",
-      "category": "Utilities",
-      "manufacturer": "Atlas Copco",
-      "model": "GA37 VSD+",
-      "serialNumber": "AII-37-88412",
-      "owner": "Morgan Lee",
-      "installDate": "2021-08-16",
-      "warrantyDate": "2026-08-15",
-      "meterValue": 18420.5,
-      "meterUnit": "Hours",
-      "documentationUri": "/manuals/ga37-vsd",
-      "archivedAt": null,
-      "createdAt": "2026-01-02T13:10:00.000Z",
-      "updatedAt": "2026-11-03T01:08:40.636Z",
-      "factory": "轩瑞达北区",
-      "workshop": "喷涂"
-    },
-    {
-      "id": "ast_pack_line_2",
-      "assetTag": "PROD-PKG-002",
-      "name": "Packaging 测试数据",
-      "site": "Detroit Plant",
-      "status": "Retired",
-      "criticality": "Critical",
-      "location": "Packaging bay B",
-      "category": "Production",
-      "manufacturer": "Douglas Machine",
-      "model": "Axiom IM",
-      "serialNumber": "DM-AX-20491",
-      "owner": "Priya Shah",
-      "installDate": "2019-04-08",
-      "warrantyDate": "2024-04-08",
-      "meterValue": 412840,
-      "meterUnit": "Cycles",
-      "documentationUri": "/manuals/pack-line-2",
-      "archivedAt": null,
-      "createdAt": "2026-01-02T13:11:00.000Z",
-      "updatedAt": "2026-11-03T00:46:04.599Z",
-      "factory": "轩瑞达",
-      "workshop": "喷涂"
-    },
-    {
-      "id": "ast_boiler_pump_4",
-      "assetTag": "UTIL-BP-004",
-      "name": "Boiler feed pump P-4",
-      "site": "Detroit Plant",
-      "status": "Retired",
-      "criticality": "High",
-      "location": "Boiler room",
-      "category": "Utilities",
-      "manufacturer": "Grundfos",
-      "model": "CR 32-4",
-      "serialNumber": "GF-CR32-7731",
-      "owner": "Morgan Lee",
-      "installDate": "2022-02-22",
-      "warrantyDate": "2027-02-21",
-      "meterValue": 12840,
-      "meterUnit": "Hours",
-      "documentationUri": "/manuals/grundfos-cr32",
-      "archivedAt": null,
-      "createdAt": "2026-01-02T13:12:00.000Z",
-      "updatedAt": "2026-10-21T07:38:12.886Z",
-      "factory": "",
-      "workshop": ""
-    },
-    {
-      "id": "ast_forklift_12",
-      "assetTag": "MH-FL-012",
-      "name": "Forklift 12测试数据",
-      "site": "Ann Arbor Warehouse",
-      "status": "Retired",
-      "criticality": "Medium",
-      "location": "Receiving",
-      "category": "Material handling",
-      "manufacturer": "Toyota",
-      "model": "8FBCU25",
-      "serialNumber": "TY8F-99214",
-      "owner": "Elena Ruiz",
-      "installDate": "2023-06-12",
-      "warrantyDate": "2028-06-11",
-      "meterValue": 3265.4,
-      "meterUnit": "Hours",
-      "documentationUri": "/manuals/forklift-12",
-      "archivedAt": null,
-      "createdAt": "2026-01-02T13:13:00.000Z",
-      "updatedAt": "2026-11-03T01:08:30.989Z",
-      "factory": "斯洛伐克南城",
-      "workshop": "试验区1"
-    },
-    {
-      "id": "ast_mvgmxu3q_c946bvp",
-      "assetTag": "EQ-0001",
-      "name": "1号链接",
-      "site": "地球",
-      "status": "Retired",
-      "criticality": "Medium",
-      "location": "实验区 A",
-      "category": "实验类",
-      "manufacturer": "",
-      "model": "",
-      "serialNumber": "",
-      "owner": "",
-      "installDate": "",
-      "warrantyDate": "",
-      "meterValue": "",
-      "meterUnit": "",
-      "documentationUri": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-20T12:04:11.558Z",
-      "updatedAt": "2026-10-21T07:38:26.255Z",
-      "factory": "",
-      "workshop": ""
-    },
-    {
-      "id": "ast_mvgmxu46_nw7lxqa",
-      "assetTag": "EQ-0002",
-      "name": "2号机械手",
-      "site": "地球",
-      "status": "Retired",
-      "criticality": "High",
-      "location": "生产区 A",
-      "category": "Production",
-      "manufacturer": "",
-      "model": "",
-      "serialNumber": "",
-      "owner": "",
-      "installDate": "",
-      "warrantyDate": "",
-      "meterValue": "",
-      "meterUnit": "",
-      "documentationUri": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-20T12:04:11.574Z",
-      "updatedAt": "2026-10-21T07:38:20.409Z",
-      "factory": "",
-      "workshop": ""
-    },
-    {
-      "id": "ast_mvgmxu49_kbi6nfh",
-      "assetTag": "EQ-0003",
-      "name": "3号摄像头",
-      "site": "地球",
-      "status": "Retired",
-      "criticality": "Low",
-      "location": "检验区 A",
-      "category": "检验类",
-      "manufacturer": "",
-      "model": "",
-      "serialNumber": "",
-      "owner": "",
-      "installDate": "",
-      "warrantyDate": "",
-      "meterValue": "",
-      "meterUnit": "",
-      "documentationUri": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-20T12:04:11.576Z",
-      "updatedAt": "2026-10-21T07:38:30.358Z",
-      "factory": "",
-      "workshop": ""
-    },
-    {
-      "id": "ast_mvgmxu4b_yl3vjpk",
-      "assetTag": "EQ-0004",
-      "name": "4号传送带",
-      "site": "地球",
-      "status": "Retired",
-      "criticality": "High",
-      "location": "物流区 A",
-      "category": "Material handling",
-      "manufacturer": "",
-      "model": "",
-      "serialNumber": "",
-      "owner": "",
-      "installDate": "",
-      "warrantyDate": "",
-      "meterValue": "",
-      "meterUnit": "",
-      "documentationUri": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-20T12:04:11.579Z",
-      "updatedAt": "2026-10-21T07:38:16.824Z",
-      "factory": "",
-      "workshop": ""
-    },
-    {
-      "id": "ast_mvhvwhde_9h5na49",
-      "assetTag": "AHXRD0001-02",
-      "name": "水接头铆接设备",
-      "site": "地球",
-      "status": "Operational",
-      "criticality": "Medium",
-      "location": "轩瑞达-钎焊车间",
-      "category": "Production",
-      "manufacturer": "四川索岛",
-      "model": "",
-      "serialNumber": "",
-      "owner": "",
-      "installDate": "2025-04-01",
-      "warrantyDate": "",
-      "meterValue": "",
-      "meterUnit": "",
-      "documentationUri": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-21T09:02:51.122Z",
-      "updatedAt": "2026-11-03T01:05:29.480Z",
-      "factory": "轩瑞达",
-      "workshop": "钎焊车间"
-    },
     {
       "id": "ast_mvw0q8dy_yabm29s",
       "assetTag": "HRTP-1800mm",
@@ -285,17 +121,192 @@
       "workshop": "钎焊车间"
     },
     {
-      "id": "ast_mw00ep98_ntsf0yg",
-      "assetTag": "123额外发的发多少发发发321321321321414341243214214",
-      "name": "测试数据1",
-      "factory": "艾欧尼亚",
-      "workshop": "迷雾村",
+      "id": "ast_my6xqewk_x9lkbe3",
+      "assetTag": "AHXRD0001-02",
+      "name": "水接头铆接设备",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
       "site": "地球",
       "status": "Operational",
       "criticality": "Low",
+      "location": "车间西部与脱脂设备附近",
+      "category": "Production",
+      "manufacturer": "四川索岛",
+      "model": "定制",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "2025-04-28",
+      "warrantyDate": "2026-04-28",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:07:46.292Z",
+      "updatedAt": "2026-12-28T07:07:46.292Z"
+    },
+    {
+      "id": "ast_my6y9v8j_nlq119v",
+      "assetTag": "AHXRD0001-01",
+      "name": "托架回流输送线",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Critical",
       "location": "",
       "category": "Production",
-      "manufacturer": "",
+      "manufacturer": "四川索岛",
+      "model": "定制",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:22:53.923Z",
+      "updatedAt": "2026-12-28T07:22:53.923Z"
+    },
+    {
+      "id": "ast_my6yhdyt_p6ds7tw",
+      "assetTag": "KR210R2700-1",
+      "name": "kuka机器人(原料上料)",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Medium",
+      "location": "原材料上料",
+      "category": "Production",
+      "manufacturer": "kuka",
+      "model": "KR 210 R2700-2(主机KR C4)",
+      "serialNumber": "810131844",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:28:44.789Z",
+      "updatedAt": "2026-12-28T09:25:36.003Z"
+    },
+    {
+      "id": "ast_my6yj678_jgq8jav",
+      "assetTag": "KR210R2700-2",
+      "name": "kuka机器人(打磨机上料)",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Medium",
+      "location": "给打磨机上料",
+      "category": "Production",
+      "manufacturer": "kuka",
+      "model": "KR 210 R2700-2(主机KR C4)",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:30:08.036Z",
+      "updatedAt": "2026-12-28T09:25:53.591Z"
+    },
+    {
+      "id": "ast_my6ylsnu_t4ntqxr",
+      "assetTag": "AHXRD0001-14",
+      "name": "激光打码机(光刻)",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "High",
+      "location": "打磨机后,氦检机前",
+      "category": "Production",
+      "manufacturer": "四川索岛(不包含激光器)",
+      "model": "定制",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:32:10.458Z",
+      "updatedAt": "2026-12-28T07:32:10.458Z"
+    },
+    {
+      "id": "ast_my6yn40t_en7tyms",
+      "assetTag": "AHXRD0001-04",
+      "name": "合板设备",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Medium",
+      "location": "喷淋炉后",
+      "category": "Production",
+      "manufacturer": "四川索岛",
+      "model": "定制",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:33:11.837Z",
+      "updatedAt": "2026-12-28T07:33:11.837Z"
+    },
+    {
+      "id": "ast_my6yoia0_0asscfv",
+      "assetTag": "WYZ24237",
+      "name": "真空箱氦检漏系统(氦检机)",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Critical",
+      "location": "光刻机后",
+      "category": "Production",
+      "manufacturer": "安徽皖仪",
+      "model": "定制",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:34:16.968Z",
+      "updatedAt": "2026-12-28T07:34:16.968Z"
+    },
+    {
+      "id": "ast_my6yptna_w7j4czh",
+      "assetTag": "AHXRD0001-15",
+      "name": "旋转输送线",
+      "factory": "轩瑞达",
+      "workshop": "五金库",
+      "site": "地球",
+      "status": "Retired",
+      "criticality": "Low",
+      "location": "犄角旮旯",
+      "category": "Production",
+      "manufacturer": "四川索岛",
       "model": "",
       "serialNumber": "",
       "owner": "",
@@ -304,23 +315,24 @@
       "meterValue": "",
       "meterUnit": "",
       "documentationUri": "",
+      "inspectionTemplate": null,
       "archivedAt": null,
-      "createdAt": "2026-11-03T01:28:50.780Z",
-      "updatedAt": "2026-11-04T06:36:21.089Z"
+      "createdAt": "2026-12-28T07:35:18.358Z",
+      "updatedAt": "2026-12-28T07:35:18.358Z"
     },
     {
-      "id": "ast_mw00fcxh_na9jaou",
-      "assetTag": "UTIL-AC-0071",
-      "name": "测试数据2",
-      "factory": "祖安",
-      "workshop": "地下车间",
+      "id": "ast_my6yr0mv_2klvtjv",
+      "assetTag": "AHXRD0001-12",
+      "name": "平面自动打磨设备",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
       "site": "地球",
       "status": "Operational",
-      "criticality": "Low",
-      "location": "",
+      "criticality": "Medium",
+      "location": "光刻机前",
       "category": "Production",
-      "manufacturer": "",
-      "model": "",
+      "manufacturer": "四川索岛",
+      "model": "定制",
       "serialNumber": "",
       "owner": "",
       "installDate": "",
@@ -328,23 +340,24 @@
       "meterValue": "",
       "meterUnit": "",
       "documentationUri": "",
+      "inspectionTemplate": null,
       "archivedAt": null,
-      "createdAt": "2026-11-03T01:29:21.461Z",
-      "updatedAt": "2026-11-03T01:29:21.461Z"
+      "createdAt": "2026-12-28T07:36:14.071Z",
+      "updatedAt": "2026-12-28T07:36:14.071Z"
     },
     {
-      "id": "ast_mw00g1q0_33fwfhm",
-      "assetTag": "UTIL-AC-00732",
-      "name": "测试数据3",
-      "factory": "诺克萨斯",
-      "workshop": "铁血兵工厂",
+      "id": "ast_my6ysm8z_eat6e8c",
+      "assetTag": "HRTP-1800mm(2)",
+      "name": "脱脂炉",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
       "site": "地球",
       "status": "Operational",
-      "criticality": "Low",
-      "location": "",
+      "criticality": "Critical",
+      "location": "喷淋炉前",
       "category": "Production",
-      "manufacturer": "",
-      "model": "",
+      "manufacturer": "盐城海荣",
+      "model": "定制",
       "serialNumber": "",
       "owner": "",
       "installDate": "",
@@ -352,484 +365,65 @@
       "meterValue": "",
       "meterUnit": "",
       "documentationUri": "",
+      "inspectionTemplate": null,
       "archivedAt": null,
-      "createdAt": "2026-11-03T01:29:53.592Z",
-      "updatedAt": "2026-11-03T01:29:53.592Z"
+      "createdAt": "2026-12-28T07:37:28.739Z",
+      "updatedAt": "2026-12-28T07:37:28.739Z"
+    },
+    {
+      "id": "ast_my6yteyt_rhv9g6a",
+      "assetTag": "NB810457",
+      "name": "NB 连续式铝钎焊炉",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Critical",
+      "location": "与回转线衔接",
+      "category": "Production",
+      "manufacturer": "盐城海荣",
+      "model": "定制",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T07:38:05.957Z",
+      "updatedAt": "2026-12-28T07:38:18.718Z"
+    },
+    {
+      "id": "ast_my72plqw_9js3t8g",
+      "assetTag": "KR210R2700-3",
+      "name": "kuka机器人(合板上料)",
+      "factory": "轩瑞达",
+      "workshop": "钎焊车间",
+      "site": "地球",
+      "status": "Operational",
+      "criticality": "Medium",
+      "location": "合板上料",
+      "category": "Production",
+      "manufacturer": "kuka",
+      "model": "KR 210 R2700-2(主机KR C4)",
+      "serialNumber": "",
+      "owner": "",
+      "installDate": "",
+      "warrantyDate": "",
+      "meterValue": "",
+      "meterUnit": "",
+      "documentationUri": "",
+      "inspectionTemplate": null,
+      "archivedAt": null,
+      "createdAt": "2026-12-28T09:27:06.584Z",
+      "updatedAt": "2026-12-28T09:27:06.584Z"
     }
   ],
-  "workOrders": [
-    {
-      "id": "wo_compressor_leak",
-      "number": "MNT-1042",
-      "title": "Repair compressor oil separator leak",
-      "assetId": "ast_compressor_7",
-      "preventiveScheduleId": "",
-      "workType": "Corrective",
-      "priority": "Emergency",
-      "status": "In progress",
-      "requester": "Utilities desk",
-      "technician": "Morgan Lee",
-      "requestedDate": "2026-07-15",
-      "dueDate": "2026-07-15",
-      "startedDate": "2026-07-15",
-      "completedDate": "",
-      "estimatedHours": 4,
-      "actualHours": 1.5,
-      "laborCost": 0,
-      "partsCost": 0,
-      "downtimeHours": 2.25,
-      "findings": "Oil mist at separator flange; temporary containment installed.",
-      "resolution": "",
-      "evidenceUri": "/evidence/mnt-1042",
-      "partsUsed": [],
-      "archivedAt": null,
-      "createdAt": "2026-07-15T08:10:00.000Z",
-      "updatedAt": "2026-07-15T10:35:00.000Z"
-    },
-    {
-      "id": "wo_pack_guard",
-      "number": "MNT-1043",
-      "title": "Replace damaged discharge guard",
-      "assetId": "ast_pack_line_2",
-      "preventiveScheduleId": "",
-      "workType": "Safety",
-      "priority": "Emergency",
-      "status": "Requested",
-      "requester": "Nina Patel",
-      "technician": "Sam Okafor",
-      "requestedDate": "2026-07-13",
-      "dueDate": "2026-07-14",
-      "startedDate": "",
-      "completedDate": "",
-      "estimatedHours": 3,
-      "actualHours": 0,
-      "laborCost": 0,
-      "partsCost": 0,
-      "downtimeHours": 6.5,
-      "findings": "Guard interlock bracket is bent and will not positively latch.",
-      "resolution": "",
-      "evidenceUri": "/evidence/mnt-1043",
-      "partsUsed": [],
-      "archivedAt": null,
-      "createdAt": "2026-07-13T15:20:00.000Z",
-      "updatedAt": "2026-07-15T09:20:00.000Z"
-    },
-    {
-      "id": "wo_boiler_pm",
-      "number": "MNT-1044",
-      "title": "Quarterly boiler pump inspection",
-      "assetId": "ast_boiler_pump_4",
-      "preventiveScheduleId": "pm_boiler_quarterly",
-      "workType": "Preventive",
-      "priority": "Medium",
-      "status": "Scheduled",
-      "requester": "Avery Morgan",
-      "technician": "Morgan Lee",
-      "requestedDate": "2026-07-12",
-      "dueDate": "2026-07-16",
-      "startedDate": "",
-      "completedDate": "",
-      "estimatedHours": 2.5,
-      "actualHours": 0,
-      "laborCost": 0,
-      "partsCost": 0,
-      "downtimeHours": 0,
-      "findings": "",
-      "resolution": "",
-      "evidenceUri": "",
-      "partsUsed": [],
-      "archivedAt": null,
-      "createdAt": "2026-07-12T12:00:00.000Z",
-      "updatedAt": "2026-07-12T12:00:00.000Z"
-    },
-    {
-      "id": "wo_forklift_brake",
-      "number": "MNT-1045",
-      "title": "Diagnose intermittent parking brake alarm",
-      "assetId": "ast_forklift_12",
-      "preventiveScheduleId": "",
-      "workType": "Corrective",
-      "priority": "High",
-      "status": "Waiting",
-      "requester": "Elena Ruiz",
-      "technician": "Sam Okafor",
-      "requestedDate": "2026-07-11",
-      "dueDate": "2026-07-17",
-      "startedDate": "2026-07-12",
-      "completedDate": "",
-      "estimatedHours": 3,
-      "actualHours": 1.25,
-      "laborCost": 0,
-      "partsCost": 0,
-      "downtimeHours": 0,
-      "findings": "Alarm reproduced after warm restart; switch harness ordered.",
-      "resolution": "Waiting for replacement switch harness.",
-      "evidenceUri": "/evidence/mnt-1045",
-      "partsUsed": [],
-      "archivedAt": null,
-      "createdAt": "2026-07-11T13:30:00.000Z",
-      "updatedAt": "2026-07-12T17:00:00.000Z"
-    },
-    {
-      "id": "wo_compressor_filter",
-      "number": "MNT-1046",
-      "title": "Replace compressor intake filter",
-      "assetId": "ast_compressor_7",
-      "preventiveScheduleId": "pm_compressor_monthly",
-      "workType": "Preventive",
-      "priority": "Medium",
-      "status": "Completed",
-      "requester": "Avery Morgan",
-      "technician": "Morgan Lee",
-      "requestedDate": "2026-07-07",
-      "dueDate": "2026-07-10",
-      "startedDate": "2026-07-10",
-      "completedDate": "2026-07-10",
-      "estimatedHours": 3,
-      "actualHours": 3.5,
-      "laborCost": 332.5,
-      "partsCost": 168,
-      "downtimeHours": 1.2,
-      "findings": "Filter differential pressure exceeded service limit.",
-      "resolution": "Replaced intake filter and cleaned housing; post-service pressure normal.",
-      "evidenceUri": "/evidence/mnt-1046",
-      "partsUsed": [
-        {
-          "partId": "prt_compressor_filter",
-          "quantity": 1,
-          "unitCost": 168,
-          "issuedAt": "2026-07-10T16:20:00.000Z",
-          "actor": "Morgan Lee",
-          "partName": "GA37 intake filter",
-          "partSku": "FLT-GA37-INT"
-        }
-      ],
-      "archivedAt": null,
-      "createdAt": "2026-07-07T11:00:00.000Z",
-      "updatedAt": "2026-07-10T17:15:00.000Z"
-    }
-  ],
-  "preventiveSchedules": [
-    {
-      "id": "pm_compressor_monthly",
-      "name": "Compressor monthly service",
-      "assetId": "ast_compressor_7",
-      "triggerType": "Calendar",
-      "status": "Active",
-      "intervalDays": 30,
-      "meterInterval": 0,
-      "lastDueDate": "",
-      "nextDueDate": "2026-10-21",
-      "lastMeter": 0,
-      "nextMeter": 0,
-      "owner": "Avery Morgan",
-      "procedure": "断开空压机电源并执行挂牌上锁, 检查电机轴承润滑点并按要求补充润滑脂, 拆下进气滤芯，检查污染程度，必要时更换, 检查排水器和皮带状态并记录运行小时数",
-      "component": "空压机电机与进气系统",
-      "intervalCount": 1,
-      "intervalUnit": "month",
-      "recommendedPeople": 2,
-      "estimatedMinutes": 90,
-      "steps": [
-        {
-          "text": "断开空压机电源并执行挂牌上锁",
-          "images": []
-        },
-        {
-          "text": "检查电机轴承润滑点并按要求补充润滑脂",
-          "images": [
-            "/assets/maintenance-demo/motor-lubrication.png"
-          ]
-        },
-        {
-          "text": "拆下进气滤芯，检查污染程度，必要时更换",
-          "images": [
-            "/assets/maintenance-demo/intake-filter.png"
-          ]
-        },
-        {
-          "text": "检查排水器和皮带状态并记录运行小时数",
-          "images": []
-        }
-      ],
-      "tools": "锁具、润滑枪、扳手、清洁刷",
-      "consumables": "轴承润滑脂、进气滤芯",
-      "safetyNotes": "操作前断电并挂牌上锁，确认系统压力已经释放。",
-      "acceptanceCriteria": "无异常噪声和泄漏；滤芯压差正常；防护罩复位；运行记录完整。",
-      "videoUrl": "https://www.youtube.com/results?search_query=industrial+air+compressor+maintenance",
-      "archivedAt": null,
-      "createdAt": "2026-01-03T09:00:00.000Z",
-      "updatedAt": "2026-10-21T02:21:27.769Z"
-    },
-    {
-      "id": "pm_compressor_daily_check",
-      "name": "空压机每日运行检查",
-      "assetId": "ast_compressor_7",
-      "triggerType": "Calendar",
-      "status": "Active",
-      "intervalDays": 1,
-      "meterInterval": 0,
-      "lastDueDate": "",
-      "nextDueDate": "2026-10-21",
-      "lastMeter": 0,
-      "nextMeter": 0,
-      "owner": "Avery Morgan",
-      "procedure": "确认压力和温度读数，倾听异常声音，检查油位和泄漏，记录检查结果。",
-      "component": "整机运行状态",
-      "intervalCount": 1,
-      "intervalUnit": "day",
-      "recommendedPeople": 1,
-      "estimatedMinutes": 15,
-      "steps": [
-        {
-          "text": "确认控制面板压力与温度处于正常范围",
-          "images": []
-        },
-        {
-          "text": "倾听电机和压缩机是否存在异常声音",
-          "images": []
-        },
-        {
-          "text": "检查润滑油位、管路接头和地面是否存在泄漏",
-          "images": []
-        },
-        {
-          "text": "记录检查时间、运行小时数和发现的问题",
-          "images": []
-        }
-      ],
-      "tools": "手电筒、记录终端",
-      "consumables": "吸油纸",
-      "safetyNotes": "不要拆卸运行中的防护罩，不要触碰高温管路。",
-      "acceptanceCriteria": "读数正常、无异常声音、无可见泄漏，检查记录已提交。",
-      "videoUrl": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-20T13:00:00.000Z",
-      "updatedAt": "2026-10-20T13:00:00.000Z"
-    },
-    {
-      "id": "pm_boiler_quarterly",
-      "name": "Boiler pump quarterly inspection",
-      "assetId": "ast_boiler_pump_4",
-      "triggerType": "Calendar + meter",
-      "status": "Active",
-      "intervalDays": 90,
-      "meterInterval": 750,
-      "lastDueDate": "2026-04-17",
-      "nextDueDate": "2026-07-16",
-      "lastMeter": 12150,
-      "nextMeter": 12900,
-      "owner": "Morgan Lee",
-      "procedure": "Inspect seal leakage, verify alignment, measure vibration, confirm bearing temperature, test standby switchover, and record operating hours.",
-      "archivedAt": null,
-      "createdAt": "2026-01-03T09:05:00.000Z",
-      "updatedAt": "2026-07-12T12:00:00.000Z"
-    },
-    {
-      "id": "pm_packaging_weekly",
-      "name": "Packaging line guarding check",
-      "assetId": "ast_pack_line_2",
-      "triggerType": "Calendar",
-      "status": "Active",
-      "intervalDays": 30,
-      "meterInterval": 0,
-      "lastDueDate": "",
-      "nextDueDate": "2026-10-21",
-      "lastMeter": 0,
-      "nextMeter": 0,
-      "owner": "Avery Morgan",
-      "procedure": "434123, 54235353",
-      "archivedAt": null,
-      "createdAt": "2026-01-03T09:10:00.000Z",
-      "updatedAt": "2026-10-21T02:52:45.799Z",
-      "component": "",
-      "intervalCount": 1,
-      "intervalUnit": "month",
-      "recommendedPeople": 1,
-      "estimatedMinutes": "",
-      "steps": [
-        {
-          "text": "434123",
-          "images": []
-        },
-        {
-          "text": "54235353",
-          "images": []
-        }
-      ],
-      "tools": "",
-      "consumables": "",
-      "safetyNotes": "",
-      "acceptanceCriteria": "",
-      "videoUrl": ""
-    },
-    {
-      "id": "pm_mvhhgtiy_u4zrs02",
-      "name": "外壳清理",
-      "assetId": "ast_compressor_7",
-      "triggerType": "Calendar",
-      "status": "Active",
-      "intervalDays": 30,
-      "meterInterval": 0,
-      "lastDueDate": "",
-      "nextDueDate": "2026-10-21",
-      "lastMeter": 0,
-      "nextMeter": 0,
-      "owner": "Avery Morgan",
-      "procedure": "11, 222",
-      "component": "表面",
-      "intervalCount": 1,
-      "intervalUnit": "month",
-      "recommendedPeople": 1,
-      "estimatedMinutes": 11,
-      "steps": [
-        {
-          "text": "11",
-          "images": []
-        },
-        {
-          "text": "222",
-          "images": []
-        }
-      ],
-      "tools": "111",
-      "consumables": "111",
-      "safetyNotes": "111",
-      "acceptanceCriteria": "111",
-      "videoUrl": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-21T02:18:45.754Z",
-      "updatedAt": "2026-10-21T02:18:45.754Z"
-    },
-    {
-      "id": "pm_mvhhi000_6a97deq",
-      "name": "风扇清灰",
-      "assetId": "ast_compressor_7",
-      "triggerType": "Calendar",
-      "status": "Active",
-      "intervalDays": 1,
-      "meterInterval": 0,
-      "lastDueDate": "",
-      "nextDueDate": "2026-10-21",
-      "lastMeter": 0,
-      "nextMeter": 0,
-      "owner": "Avery Morgan",
-      "procedure": "122, 1333",
-      "component": "风扇",
-      "intervalCount": 1,
-      "intervalUnit": "day",
-      "recommendedPeople": 1,
-      "estimatedMinutes": 122,
-      "steps": [
-        {
-          "text": "122",
-          "images": []
-        },
-        {
-          "text": "1333",
-          "images": []
-        }
-      ],
-      "tools": "4324",
-      "consumables": "563466",
-      "safetyNotes": "875686",
-      "acceptanceCriteria": "51452345",
-      "videoUrl": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-21T02:19:40.800Z",
-      "updatedAt": "2026-10-21T02:19:40.800Z"
-    },
-    {
-      "id": "pm_mvhhk0ys_6952fwj",
-      "name": "底座螺丝紧固",
-      "assetId": "ast_compressor_7",
-      "triggerType": "Calendar",
-      "status": "Active",
-      "intervalDays": 30,
-      "meterInterval": 0,
-      "lastDueDate": "",
-      "nextDueDate": "2026-10-21",
-      "lastMeter": 0,
-      "nextMeter": 0,
-      "owner": "Avery Morgan",
-      "procedure": "432142, 652646",
-      "component": "螺丝",
-      "intervalCount": 1,
-      "intervalUnit": "month",
-      "recommendedPeople": 1,
-      "estimatedMinutes": 32,
-      "steps": [
-        {
-          "text": "432142",
-          "images": []
-        },
-        {
-          "text": "652646",
-          "images": []
-        }
-      ],
-      "tools": "431241",
-      "consumables": "51435",
-      "safetyNotes": "541351",
-      "acceptanceCriteria": "",
-      "videoUrl": "",
-      "archivedAt": null,
-      "createdAt": "2026-10-21T02:21:15.364Z",
-      "updatedAt": "2026-10-21T02:21:15.364Z"
-    }
-  ],
-  "inspections": [
-    {
-      "id": "ins_pack_guard",
-      "template": "Weekly machine guarding",
-      "assetId": "ast_pack_line_2",
-      "workOrderId": "wo_pack_guard",
-      "followUpWorkOrderId": "",
-      "inspector": "Nina Patel",
-      "inspectionDate": "2026-07-13",
-      "result": "Fail",
-      "score": 68,
-      "failedChecks": "Discharge guard will not latch; interlock bracket visibly bent.",
-      "notes": "Line locked out pending repair and verification.",
-      "evidenceUri": "/evidence/ins-pack-0713",
-      "archivedAt": null,
-      "createdAt": "2026-07-13T15:05:00.000Z",
-      "updatedAt": "2026-07-13T15:20:00.000Z"
-    },
-    {
-      "id": "ins_boiler",
-      "template": "Boiler room daily round-sr0102",
-      "assetId": "ast_boiler_pump_4",
-      "workOrderId": "",
-      "followUpWorkOrderId": "",
-      "inspector": "Morgan Lee",
-      "inspectionDate": "2026-07-14",
-      "result": "Pass",
-      "score": 96,
-      "failedChecks": "测试1",
-      "notes": "Seal dry, vibration normal, standby pump available.",
-      "evidenceUri": "/evidence/ins-boiler-0714",
-      "archivedAt": null,
-      "createdAt": "2026-07-14T14:30:00.000Z",
-      "updatedAt": "2026-10-20T10:52:04.520Z"
-    },
-    {
-      "id": "ins_forklift",
-      "template": "Forklift pre-shift inspection",
-      "assetId": "ast_forklift_12",
-      "workOrderId": "wo_forklift_brake",
-      "followUpWorkOrderId": "",
-      "inspector": "Elena Ruiz",
-      "inspectionDate": "2026-07-12",
-      "result": "Conditional",
-      "score": 84,
-      "failedChecks": "Parking brake warning alarm appeared after restart.",
-      "notes": "Mechanical brake holds; unit restricted to receiving until alarm circuit is repaired.",
-      "evidenceUri": "/evidence/ins-fl12-0712",
-      "archivedAt": null,
-      "createdAt": "2026-07-12T07:20:00.000Z",
-      "updatedAt": "2026-07-12T07:20:00.000Z"
-    }
-  ],
+  "workOrders": [],
+  "preventiveSchedules": [],
+  "inspections": [],
   "parts": [
     {
       "id": "prt_mvi5st2t_mh0szse",
@@ -891,25 +485,6 @@
   ],
   "assetSpareParts": [
     {
-      "id": "asp_mvi5st3e_kszqs99",
-      "assetId": "ast_mvhvwhde_9h5na49",
-      "partId": "prt_mvi5st2t_mh0szse",
-      "usageLocation": "w轴承 安全限位轴",
-      "installedQuantity": 1,
-      "recommendedQuantity": 2,
-      "impactLevel": "Manual intervention",
-      "impactRationale": "人工参与感应器控制,效率变低,犯错 的概率大,",
-      "installationImages": [
-        "data:image/webp;base64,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",
-        "data:image/webp;base64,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",
-        "data:image/webp;base64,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"
-      ],
-      "notes": "一点备注而已 测试数据",
-      "archivedAt": null,
-      "createdAt": "2026-10-21T13:39:55.850Z",
-      "updatedAt": "2026-10-21T14:31:08.376Z"
-    },
-    {
       "id": "asp_mvw1h4d5_bsialu4",
       "assetId": "ast_mvw0q8dy_yabm29s",
       "partId": "prt_mvw1h4c9_m6j920i",
@@ -927,61 +502,864 @@
       "updatedAt": "2026-10-31T06:47:38.585Z"
     }
   ],
-  "meterReadings": [
-    {
-      "id": "mtr_comp_0715",
-      "assetId": "ast_compressor_7",
-      "value": 18420.5,
-      "unit": "Hours",
-      "readingDate": "2026-07-15",
-      "source": "Work order",
-      "recordedBy": "Morgan Lee",
-      "notes": "Recorded while troubleshooting separator leak.",
-      "archivedAt": null,
-      "createdAt": "2026-07-15T10:35:00.000Z",
-      "updatedAt": "2026-07-15T10:35:00.000Z"
-    },
-    {
-      "id": "mtr_pack_0713",
-      "assetId": "ast_pack_line_2",
-      "value": 412840,
-      "unit": "Cycles",
-      "readingDate": "2026-07-13",
-      "source": "Inspection",
-      "recordedBy": "Nina Patel",
-      "notes": "Line stopped after failed guarding check.",
-      "archivedAt": null,
-      "createdAt": "2026-07-13T15:05:00.000Z",
-      "updatedAt": "2026-07-13T15:05:00.000Z"
-    },
-    {
-      "id": "mtr_boiler_0714",
-      "assetId": "ast_boiler_pump_4",
-      "value": 12840,
-      "unit": "Hours",
-      "readingDate": "2026-07-14",
-      "source": "Inspection",
-      "recordedBy": "Morgan Lee",
-      "notes": "Daily boiler room round.",
-      "archivedAt": null,
-      "createdAt": "2026-07-14T14:30:00.000Z",
-      "updatedAt": "2026-07-14T14:30:00.000Z"
-    },
-    {
-      "id": "mtr_forklift_0712",
-      "assetId": "ast_forklift_12",
-      "value": 3265.4,
-      "unit": "Hours",
-      "readingDate": "2026-07-12",
-      "source": "Inspection",
-      "recordedBy": "Elena Ruiz",
-      "notes": "Pre-shift reading.",
-      "archivedAt": null,
-      "createdAt": "2026-07-12T07:20:00.000Z",
-      "updatedAt": "2026-07-12T07:20:00.000Z"
-    }
-  ],
+  "meterReadings": [],
   "activity": [
+    {
+      "id": "act_my72plqw_suy4tb4",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my72plqw_9js3t8g",
+      "metadata": {
+        "name": "kuka机器人(合板上料)",
+        "assetTag": "KR210R2700-3"
+      },
+      "createdAt": "2026-12-28T09:27:06.584Z"
+    },
+    {
+      "id": "act_my72o1fb_amnyacs",
+      "actor": "石睿",
+      "action": "updated asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yj678_jgq8jav",
+      "metadata": {
+        "name": "kuka机器人(打磨机上料)",
+        "assetTag": "KR210R2700-2"
+      },
+      "createdAt": "2026-12-28T09:25:53.591Z"
+    },
+    {
+      "id": "act_my72nnus_ggd8rl4",
+      "actor": "石睿",
+      "action": "updated asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yhdyt_p6ds7tw",
+      "metadata": {
+        "name": "kuka机器人(原料上料)",
+        "assetTag": "KR210R2700-1"
+      },
+      "createdAt": "2026-12-28T09:25:36.004Z"
+    },
+    {
+      "id": "act_my6ytota_kjb2mzl",
+      "actor": "石睿",
+      "action": "updated asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yteyt_rhv9g6a",
+      "metadata": {
+        "name": "NB 连续式铝钎焊炉",
+        "assetTag": "NB810457"
+      },
+      "createdAt": "2026-12-28T07:38:18.718Z"
+    },
+    {
+      "id": "act_my6yteyt_jg7b5w3",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yteyt_rhv9g6a",
+      "metadata": {
+        "name": "NB 连续式铝钎焊炉",
+        "assetTag": "NB810457"
+      },
+      "createdAt": "2026-12-28T07:38:05.957Z"
+    },
+    {
+      "id": "act_my6ysm8z_05zn1uj",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6ysm8z_eat6e8c",
+      "metadata": {
+        "name": "脱脂炉",
+        "assetTag": "HRTP-1800mm(2)"
+      },
+      "createdAt": "2026-12-28T07:37:28.739Z"
+    },
+    {
+      "id": "act_my6yr0mv_4br1eyt",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yr0mv_2klvtjv",
+      "metadata": {
+        "name": "平面自动打磨设备",
+        "assetTag": "AHXRD0001-12"
+      },
+      "createdAt": "2026-12-28T07:36:14.071Z"
+    },
+    {
+      "id": "act_my6yptna_p8mjo3h",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yptna_w7j4czh",
+      "metadata": {
+        "name": "旋转输送线",
+        "assetTag": "AHXRD0001-15"
+      },
+      "createdAt": "2026-12-28T07:35:18.358Z"
+    },
+    {
+      "id": "act_my6yoia0_trt5dyw",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yoia0_0asscfv",
+      "metadata": {
+        "name": "真空箱氦检漏系统(氦检机)",
+        "assetTag": "WYZ24237"
+      },
+      "createdAt": "2026-12-28T07:34:16.968Z"
+    },
+    {
+      "id": "act_my6yn40t_ncszmgx",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yn40t_en7tyms",
+      "metadata": {
+        "name": "合板设备",
+        "assetTag": "AHXRD0001-04"
+      },
+      "createdAt": "2026-12-28T07:33:11.837Z"
+    },
+    {
+      "id": "act_my6ylsnu_7uorfz2",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6ylsnu_t4ntqxr",
+      "metadata": {
+        "name": "激光打码机(光刻)",
+        "assetTag": "AHXRD0001-14"
+      },
+      "createdAt": "2026-12-28T07:32:10.458Z"
+    },
+    {
+      "id": "act_my6yjgdx_vfadh9k",
+      "actor": "石睿",
+      "action": "updated asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yhdyt_p6ds7tw",
+      "metadata": {
+        "name": "kuka机器人",
+        "assetTag": "KR210R2700-1"
+      },
+      "createdAt": "2026-12-28T07:30:21.237Z"
+    },
+    {
+      "id": "act_my6yj678_dwiu5jj",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yj678_jgq8jav",
+      "metadata": {
+        "name": "kuka机器人",
+        "assetTag": "KR210R2700-2"
+      },
+      "createdAt": "2026-12-28T07:30:08.036Z"
+    },
+    {
+      "id": "act_my6yhdyt_gskktad",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6yhdyt_p6ds7tw",
+      "metadata": {
+        "name": "kuka机器人",
+        "assetTag": "KR210R2700-1"
+      },
+      "createdAt": "2026-12-28T07:28:44.789Z"
+    },
+    {
+      "id": "act_my6y9v8j_qfzan92",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6y9v8j_nlq119v",
+      "metadata": {
+        "name": "托架回流输送线",
+        "assetTag": "AHXRD0001-01"
+      },
+      "createdAt": "2026-12-28T07:22:53.923Z"
+    },
+    {
+      "id": "act_my6xqewk_kaddgt9",
+      "actor": "石睿",
+      "action": "created asset",
+      "entityType": "assets",
+      "entityId": "ast_my6xqewk_x9lkbe3",
+      "metadata": {
+        "name": "水接头铆接设备",
+        "assetTag": "AHXRD0001-02"
+      },
+      "createdAt": "2026-12-28T07:07:46.292Z"
+    },
+    {
+      "id": "act_my6q2dkw_78m0f7o",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_boiler_pump_4",
+      "metadata": {
+        "name": "Boiler feed pump P-4",
+        "assetTag": "UTIL-BP-004",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 1,
+          "workOrders": 1,
+          "inspections": 1,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 1
+        },
+        "deletedAt": "2026-12-28T03:33:07.520Z"
+      },
+      "createdAt": "2026-12-28T03:33:07.520Z"
+    },
+    {
+      "id": "act_my6q2dkw_45rreq8",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "inspections",
+      "entityId": "ins_boiler",
+      "metadata": {
+        "assetId": "ast_boiler_pump_4",
+        "deletedAt": "2026-12-28T03:33:07.520Z"
+      },
+      "createdAt": "2026-12-28T03:33:07.520Z"
+    },
+    {
+      "id": "act_my6q2bqy_algg5th",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mw00g1q0_33fwfhm",
+      "metadata": {
+        "name": "测试数据3",
+        "assetTag": "UTIL-AC-00732",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:33:05.145Z"
+      },
+      "createdAt": "2026-12-28T03:33:05.146Z"
+    },
+    {
+      "id": "act_my6q2a5u_89p5qe7",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mw00fcxh_na9jaou",
+      "metadata": {
+        "name": "测试数据2",
+        "assetTag": "UTIL-AC-0071",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:33:03.090Z"
+      },
+      "createdAt": "2026-12-28T03:33:03.090Z"
+    },
+    {
+      "id": "act_my6q279t_kifxvrg",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_compressor_7",
+      "metadata": {
+        "name": "Air 测试数据",
+        "assetTag": "UTIL-AC-007",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 5,
+          "workOrders": 5,
+          "inspections": 0,
+          "repairRecords": 1,
+          "assetSpareParts": 0,
+          "meterReadings": 1
+        },
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_b4rhfrb",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "repairRecords",
+      "entityId": "repair_mwp2mtt2_lhtg88x",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_qc4yt1l",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "workOrders",
+      "entityId": "wo_mwo60hwg_kkl9qtw",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_tlzgsil",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "workOrders",
+      "entityId": "wo_mwo5ygp3_kurosmw",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_0zi6cfz",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "workOrders",
+      "entityId": "wo_mwie7e52_tl2rbie",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_ut2zd4d",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "workOrders",
+      "entityId": "wo_compressor_filter",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_vjijdwr",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "workOrders",
+      "entityId": "wo_compressor_leak",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_u10qmkr",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_mvhhk0ys_6952fwj",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_wvrncxr",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_mvhhi000_6a97deq",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_f57em4q",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_mvhhgtiy_u4zrs02",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q279t_ju3orq9",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_compressor_monthly",
+      "metadata": {
+        "assetId": "ast_compressor_7",
+        "deletedAt": "2026-12-28T03:32:59.345Z"
+      },
+      "createdAt": "2026-12-28T03:32:59.345Z"
+    },
+    {
+      "id": "act_my6q25cm_qall7oa",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_pack_line_2",
+      "metadata": {
+        "name": "Packaging 测试数据",
+        "assetTag": "PROD-PKG-002",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 1,
+          "workOrders": 1,
+          "inspections": 1,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 1
+        },
+        "deletedAt": "2026-12-28T03:32:56.854Z"
+      },
+      "createdAt": "2026-12-28T03:32:56.854Z"
+    },
+    {
+      "id": "act_my6q25cm_wsvnwkr",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "inspections",
+      "entityId": "ins_pack_guard",
+      "metadata": {
+        "assetId": "ast_pack_line_2",
+        "deletedAt": "2026-12-28T03:32:56.854Z"
+      },
+      "createdAt": "2026-12-28T03:32:56.854Z"
+    },
+    {
+      "id": "act_my6q25cm_xm74a9v",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_packaging_weekly",
+      "metadata": {
+        "assetId": "ast_pack_line_2",
+        "deletedAt": "2026-12-28T03:32:56.854Z"
+      },
+      "createdAt": "2026-12-28T03:32:56.854Z"
+    },
+    {
+      "id": "act_my6q23ci_vja0nzu",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_forklift_12",
+      "metadata": {
+        "name": "Forklift 12测试数据",
+        "assetTag": "MH-FL-012",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 1,
+          "inspections": 1,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 1
+        },
+        "deletedAt": "2026-12-28T03:32:54.258Z"
+      },
+      "createdAt": "2026-12-28T03:32:54.258Z"
+    },
+    {
+      "id": "act_my6q21ek_j9xd9xw",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mvgmxu4b_yl3vjpk",
+      "metadata": {
+        "name": "4号传送带",
+        "assetTag": "EQ-0004",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:32:51.739Z"
+      },
+      "createdAt": "2026-12-28T03:32:51.740Z"
+    },
+    {
+      "id": "act_my6q1zti_ku4ax1d",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mvgmxu49_kbi6nfh",
+      "metadata": {
+        "name": "3号摄像头",
+        "assetTag": "EQ-0003",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:32:49.686Z"
+      },
+      "createdAt": "2026-12-28T03:32:49.686Z"
+    },
+    {
+      "id": "act_my6q1xpo_nzjh3xy",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mvgmxu46_nw7lxqa",
+      "metadata": {
+        "name": "2号机械手",
+        "assetTag": "EQ-0002",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:32:46.956Z"
+      },
+      "createdAt": "2026-12-28T03:32:46.956Z"
+    },
+    {
+      "id": "act_my6q1w9p_0rjofmn",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mvgmxu3q_c946bvp",
+      "metadata": {
+        "name": "1号链接",
+        "assetTag": "EQ-0001",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:32:45.085Z"
+      },
+      "createdAt": "2026-12-28T03:32:45.085Z"
+    },
+    {
+      "id": "act_my6q1mo2_kryixva",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mvhvwhde_9h5na49",
+      "metadata": {
+        "name": "水接头铆接设备",
+        "assetTag": "AHXRD0001-02",
+        "counts": {
+          "inspectionItems": 0,
+          "preventiveSchedules": 0,
+          "workOrders": 0,
+          "inspections": 0,
+          "repairRecords": 0,
+          "assetSpareParts": 1,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:32:32.642Z"
+      },
+      "createdAt": "2026-12-28T03:32:32.642Z"
+    },
+    {
+      "id": "act_my6q1mo2_96r6ttx",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "assetSpareParts",
+      "entityId": "asp_mvi5st3e_kszqs99",
+      "metadata": {
+        "assetId": "ast_mvhvwhde_9h5na49",
+        "deletedAt": "2026-12-28T03:32:32.642Z"
+      },
+      "createdAt": "2026-12-28T03:32:32.642Z"
+    },
+    {
+      "id": "act_my6q1kox_xyci7fb",
+      "actor": "石睿",
+      "action": "deleted asset",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "name": "测试数据1",
+        "assetTag": "测试设备数据101",
+        "counts": {
+          "inspectionItems": 2,
+          "preventiveSchedules": 0,
+          "workOrders": 1,
+          "inspections": 1,
+          "repairRecords": 2,
+          "assetSpareParts": 0,
+          "meterReadings": 0
+        },
+        "deletedAt": "2026-12-28T03:32:30.081Z"
+      },
+      "createdAt": "2026-12-28T03:32:30.081Z"
+    },
+    {
+      "id": "act_my6q1kox_gi4b6rw",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "repairRecords",
+      "entityId": "repair_mwi0pncb_egfx2p7",
+      "metadata": {
+        "assetId": "ast_mw00ep98_ntsf0yg",
+        "deletedAt": "2026-12-28T03:32:30.081Z"
+      },
+      "createdAt": "2026-12-28T03:32:30.081Z"
+    },
+    {
+      "id": "act_my6q1kox_td4m5js",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "repairRecords",
+      "entityId": "repair_mwi0ntkp_s2xsjdi",
+      "metadata": {
+        "assetId": "ast_mw00ep98_ntsf0yg",
+        "deletedAt": "2026-12-28T03:32:30.081Z"
+      },
+      "createdAt": "2026-12-28T03:32:30.081Z"
+    },
+    {
+      "id": "act_my6q1kox_483c3cj",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "inspections",
+      "entityId": "ins_mwjx4agk_to3ab3o",
+      "metadata": {
+        "assetId": "ast_mw00ep98_ntsf0yg",
+        "deletedAt": "2026-12-28T03:32:30.081Z"
+      },
+      "createdAt": "2026-12-28T03:32:30.081Z"
+    },
+    {
+      "id": "act_my6q1kox_cbzl6nd",
+      "actor": "石睿",
+      "action": "deleted with asset",
+      "entityType": "workOrders",
+      "entityId": "wo_mwjwys5a_sjl6ilz",
+      "metadata": {
+        "assetId": "ast_mw00ep98_ntsf0yg",
+        "deletedAt": "2026-12-28T03:32:30.081Z"
+      },
+      "createdAt": "2026-12-28T03:32:30.081Z"
+    },
+    {
+      "id": "act_my5j11io_vglcatc",
+      "actor": "石睿",
+      "action": "returned asset to service",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "name": "测试数据1",
+        "assetTag": "测试设备数据101"
+      },
+      "createdAt": "2026-12-27T07:28:21.744Z"
+    },
+    {
+      "id": "act_my5j107h_4ty52qq",
+      "actor": "石睿",
+      "action": "marked asset down",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "name": "测试数据1",
+        "assetTag": "测试设备数据101"
+      },
+      "createdAt": "2026-12-27T07:28:20.045Z"
+    },
+    {
+      "id": "act_mwp2mtt3_9qldgw6",
+      "actor": "石睿",
+      "action": "created repair record",
+      "entityType": "repairRecords",
+      "entityId": "repair_mwp2mtt2_lhtg88x",
+      "metadata": {
+        "title": "产品到位,无下一步反应"
+      },
+      "createdAt": "2026-11-20T14:25:23.559Z"
+    },
+    {
+      "id": "act_mwo60hwg_veqb2ss",
+      "actor": "石睿",
+      "action": "created work order",
+      "entityType": "workOrders",
+      "entityId": "wo_mwo60hwg_kkl9qtw",
+      "metadata": {
+        "title": "外壳清理",
+        "number": "MNT-1050"
+      },
+      "createdAt": "2026-11-19T23:12:13.984Z"
+    },
+    {
+      "id": "act_mwo5ygp3_0r79qmt",
+      "actor": "石睿",
+      "action": "created work order",
+      "entityType": "workOrders",
+      "entityId": "wo_mwo5ygp3_kurosmw",
+      "metadata": {
+        "title": "空压机每日运行检查",
+        "number": "MNT-1049"
+      },
+      "createdAt": "2026-11-19T23:10:39.111Z"
+    },
+    {
+      "id": "act_mwktix9h_sy8ofjb",
+      "actor": "石睿",
+      "action": "updated inspection template",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "itemCount": 2
+      },
+      "createdAt": "2026-11-17T14:59:20.165Z"
+    },
+    {
+      "id": "act_mwjx4agk_lk7sraz",
+      "actor": "石睿",
+      "action": "created 点检记录",
+      "entityType": "inspections",
+      "entityId": "ins_mwjx4agk_to3ab3o",
+      "metadata": {
+        "template": "日常点检"
+      },
+      "createdAt": "2026-11-16T23:52:09.716Z"
+    },
+    {
+      "id": "act_mwjx3elz_yxa3ipy",
+      "actor": "石睿",
+      "action": "updated inspection template",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "itemCount": 1
+      },
+      "createdAt": "2026-11-16T23:51:28.439Z"
+    },
+    {
+      "id": "act_mwjwys5a_h8ifr9m",
+      "actor": "石睿",
+      "action": "created work order",
+      "entityType": "workOrders",
+      "entityId": "wo_mwjwys5a_sjl6ilz",
+      "metadata": {
+        "title": "临时维护",
+        "number": "MNT-1048"
+      },
+      "createdAt": "2026-11-16T23:47:52.702Z"
+    },
+    {
+      "id": "act_mwjk47fz_n87qfep",
+      "actor": "石睿",
+      "action": "updated asset",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "name": "测试数据1",
+        "assetTag": "测试设备数据101"
+      },
+      "createdAt": "2026-11-16T17:48:10.799Z"
+    },
+    {
+      "id": "act_mwie7e52_nn5s362",
+      "actor": "石睿",
+      "action": "created work order",
+      "entityType": "workOrders",
+      "entityId": "wo_mwie7e52_tl2rbie",
+      "metadata": {
+        "title": "底座螺丝紧固",
+        "number": "MNT-1047"
+      },
+      "createdAt": "2026-11-15T22:14:55.574Z"
+    },
+    {
+      "id": "act_mwi3r5y7_s1i4mmy",
+      "actor": "石睿",
+      "action": "updated preventive schedule",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_compressor_monthly",
+      "metadata": {
+        "name": "Compressor monthly service"
+      },
+      "createdAt": "2026-11-15T17:22:22.303Z"
+    },
+    {
+      "id": "act_mwi3a3v9_s7ovcqt",
+      "actor": "石睿",
+      "action": "updated preventive schedule",
+      "entityType": "preventiveSchedules",
+      "entityId": "pm_compressor_monthly",
+      "metadata": {
+        "name": "Compressor monthly service"
+      },
+      "createdAt": "2026-11-15T17:09:06.453Z"
+    },
+    {
+      "id": "act_mwi158hc_o7aulh9",
+      "actor": "石睿",
+      "action": "updated asset",
+      "entityType": "assets",
+      "entityId": "ast_mw00ep98_ntsf0yg",
+      "metadata": {
+        "name": "测试数据1",
+        "assetTag": "测试设备数据101"
+      },
+      "createdAt": "2026-11-15T16:09:19.920Z"
+    },
+    {
+      "id": "act_mwi0pncb_b8egk7x",
+      "actor": "石睿",
+      "action": "created repair record",
+      "entityType": "repairRecords",
+      "entityId": "repair_mwi0pncb_egfx2p7",
+      "metadata": {
+        "title": "换个齿轮"
+      },
+      "createdAt": "2026-11-15T15:57:12.683Z"
+    },
+    {
+      "id": "act_mwi0ntkp_10s58to",
+      "actor": "石睿",
+      "action": "created repair record",
+      "entityType": "repairRecords",
+      "entityId": "repair_mwi0ntkp_s2xsjdi",
+      "metadata": {
+        "title": "测试2粉尘"
+      },
+      "createdAt": "2026-11-15T15:55:47.449Z"
+    },
     {
       "id": "act_mw1qu09t_bpmxfz2",
       "actor": "石睿",
@@ -1969,6 +2347,7 @@
       "createdAt": "2026-07-10T16:20:00.000Z"
     }
   ],
+  "repairRecords": [],
   "users": [
     {
       "id": "usr_87ad5f002321d1db1584dcc8",
@@ -1982,10 +2361,10 @@
       "systemOwner": true,
       "status": "active",
       "createdAt": "2026-11-02T02:24:10.605Z",
-      "updatedAt": "2026-11-02T08:58:42.524Z",
+      "updatedAt": "2026-12-27T07:30:24.123Z",
       "approvedAt": "2026-11-02T02:24:10.605Z",
       "approvedBy": "self",
-      "lastLoginAt": "2026-11-02T08:58:42.524Z",
+      "lastLoginAt": "2026-12-27T07:30:24.123Z",
       "accessScope": {
         "factories": [],
         "workshops": []
@@ -2011,15 +2390,43 @@
         "factories": [],
         "workshops": []
       }
+    },
+    {
+      "id": "usr_c59d2a88f5b1f3c5112925b4",
+      "realName": "石睿测试号",
+      "username": "sr704423210",
+      "passwordSalt": "1316a0374cc964c940f1054d6f7eba57",
+      "passwordHash": "2d5d6c18fcd6bfa6609e5bea33025ccec188b100ceb78cd626de38587f20c94d2bf7b24c99c5621aa82cf5f01a5c3568448d43b793bfa999f4e3db96962dce1b",
+      "level": "A5",
+      "role": "Viewer",
+      "permissions": [],
+      "accessScope": {
+        "factories": [],
+        "workshops": []
+      },
+      "systemOwner": false,
+      "status": "pending",
+      "createdAt": "2026-11-15T23:12:21.699Z",
+      "updatedAt": "2026-11-15T23:12:21.699Z",
+      "approvedAt": null,
+      "approvedBy": null,
+      "lastLoginAt": null
     }
   ],
   "authSessions": [
     {
-      "id": "ses_26a678f7ccdbcfc580db",
-      "tokenHash": "0dc9149d4636c5f7d8289e34e793dc44cf3d3b4f6fd42a233965ce1333f9d272",
+      "id": "ses_d1fe671cec7754485928",
+      "tokenHash": "b371886b34850f8eb9f6f0a2866ca90d9cb2b5265296620d494db341088b2a4d",
       "userId": "usr_87ad5f002321d1db1584dcc8",
-      "createdAt": "2026-11-02T08:58:42.524Z",
-      "expiresAt": "2026-11-09T08:58:42.524Z"
+      "createdAt": "2026-12-27T07:26:54.147Z",
+      "expiresAt": "2027-01-03T07:26:54.147Z"
+    },
+    {
+      "id": "ses_1707dda2ed1e0f7b3a07",
+      "tokenHash": "2dee468af8b172983e88f6898ed51edc99dd261065b7d7742f3b6024c5f0cf6e",
+      "userId": "usr_87ad5f002321d1db1584dcc8",
+      "createdAt": "2026-12-27T07:30:24.123Z",
+      "expiresAt": "2027-01-03T07:30:24.123Z"
     }
   ],
   "permissionProfiles": {

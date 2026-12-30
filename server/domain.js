@@ -1,5 +1,5 @@
 import { APP_CONFIG } from "./config.js";
-import { defaultPermissionsForRole, isPermissionLevel, isPersistablePermissionKey, normalizePersistedPermissions, sortPermissionLevels } from "../public/contracts.js";
+import { assetRemovalCounts, defaultPermissionsForRole, isPermissionLevel, isPersistablePermissionKey, normalizePersistedPermissions, sortPermissionLevels } from "../public/contracts.js";
 import { normalizeAccessScope } from "./scope.js";
 
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -93,6 +93,7 @@ export function normalizeState(input) {
   delete state.config;
   delete state.product;
   delete state.exportedAt;
+  delete state.inspectionMedia;
   return state;
 }
 
@@ -190,6 +191,14 @@ export function validateEntity(state, collectionKey, input, existing = null, opt
 export function createEntity(state, collectionKey, input, options = {}) {
   const collection = getCollectionConfig(collectionKey);
   const candidate = { ...(input || {}) };
+  if (collectionKey === "assets") delete candidate.inspectionTemplate;
+  if (collectionKey === "inspections" && !options.inspectionSubmission) delete candidate.inspectionAnswers;
+  if (collectionKey === "workOrders" && !options.maintenanceReport) {
+    delete candidate.maintenancePlanVersion;
+    delete candidate.adHocMaintenance;
+    for (const key of ["historicalBackfill", "backfillRecordedBy", "backfillBasis", "backfillRequestId"]) delete candidate[key];
+  }
+  if (collectionKey === "preventiveSchedules") candidate.planVersion = nowIso();
   if (collectionKey === "assets" && !clean(candidate.assetTag)) candidate.assetTag = nextAssetTag(state);
   if (collectionKey === "workOrders" && !options.allowPlannedStatus && candidate.status && candidate.status !== "Requested") {
     return result(["New work orders must begin in Requested status."]);
@@ -225,6 +234,10 @@ export function createEntity(state, collectionKey, input, options = {}) {
 }
 
 export function updateEntity(state, collectionKey, id, input) {
+  if (collectionKey === "workOrders") {
+    input = { ...(input || {}) };
+    for (const key of ["historicalBackfill", "backfillRecordedBy", "backfillBasis", "backfillRequestId"]) delete input[key];
+  }
   const collection = getCollectionConfig(collectionKey);
   const row = findRow(state, collectionKey, id);
   if (!row) return result([`${collection.singular} was not found.`], null, 404);
@@ -240,9 +253,203 @@ export function updateEntity(state, collectionKey, id, input) {
   const maintenanceDetails = hasMaintenanceDetails ? validateMaintenanceDetails({ ...row, ...input }) : result([], {});
   if (!maintenanceDetails.ok) return maintenanceDetails;
   Object.assign(row, validation.value, maintenanceDetails.value, { updatedAt: nowIso() });
+  if (collectionKey === "preventiveSchedules") row.planVersion = row.updatedAt;
   if (collectionKey === "meterReadings") synchronizeAssetMeter(state, row);
   addActivity(state, `updated ${collection.singular.toLowerCase()}`, collectionKey, row.id, rowSummary(collection, row));
   return result([], shapeState(state));
+}
+
+export function saveInspectionTemplate(state, asset, input) {
+  if (asset.archivedAt) return result(["已归档设备不能新增点检事项。"], null, 409);
+  if ((asset.inspectionTemplate?.revision || "") !== input.revision) return result(["模板已变化，请刷新后重试。"], null, 409);
+  const errors = [];
+  const timestamp = nowIso();
+  const template = normalizeInspectionTemplate({ name: input.name, revision: uid("check"), items: input.items }, errors);
+  if (errors.length) return result(errors);
+  asset.inspectionTemplate = template;
+  asset.updatedAt = timestamp;
+  addActivity(state, "updated inspection template", "assets", asset.id, { itemCount: template.items.length });
+  return result([], shapeState(state));
+}
+
+export function recordInspection(state, asset, input) {
+  const template = asset.inspectionTemplate;
+  if (asset.archivedAt || !template?.items?.length || input.revision !== template.revision) {
+    return result(["设备的点检事项不可用或已更新，请重新打开表单。"], null, 409);
+  }
+  if (!validDate(input.inspectionDate) || input.inspectionDate > todayIso(state)) return result(["请选择有效的点检日期，不能晚于今天。"]);
+  if (!Array.isArray(input.items) || input.items.length !== template.items.length) return result(["请填写模板中的所有点检项。"]);
+  const answers = template.items.map((item, index) => ({
+    ...item, status: input.items[index]?.status, answer: input.items[index]?.answer, photos: input.items[index]?.photos
+  }));
+  const abnormal = answers.filter((item) => item.status === "abnormal");
+  return createEntity(state, "inspections", {
+    assetId: asset.id, template: template.name, inspectionDate: input.inspectionDate, inspector: state.session.userName,
+    result: abnormal.length ? "Fail" : "Pass", score: Math.round((1 - abnormal.length / answers.length) * 100),
+    failedChecks: abnormal.map((item) => item.question).join("；").slice(0, 2000), inspectionAnswers: answers
+  }, { inspectionSubmission: true });
+}
+
+export function editInspectionRecord(state, row, input) {
+  if (row.archivedAt) return result(["请先恢复此点检记录。"], null, 409);
+  if (!Array.isArray(input?.items) || input.items.length !== row.inspectionAnswers.length) return result(["请填写所有点检项。"]);
+  const errors = [];
+  const answers = normalizeInspectionItems(row.inspectionAnswers.map((item, index) => ({
+    ...item, status: input.items[index]?.status, answer: input.items[index]?.answer
+  })), true, errors);
+  if (errors.length) return result(errors);
+  const abnormal = answers.filter(item => item.status === "abnormal");
+  Object.assign(row, {
+    inspectionAnswers: answers, result: abnormal.length ? "Fail" : "Pass",
+    score: Math.round((1 - abnormal.length / answers.length) * 100),
+    failedChecks: abnormal.map(item => item.question).join("；").slice(0, 2000), updatedAt: nowIso()
+  });
+  addActivity(state, "updated inspection", "inspections", row.id, { result: row.result });
+  return result([], shapeState(state));
+}
+
+function normalizeInspectionTemplate(raw, errors) {
+  if (raw === null || raw === undefined || raw === "") return null;
+  const name = typeof raw.name === "string" ? raw.name.trim() : "";
+  if (!name || name.length > 160 || !safeId(raw.revision)) errors.push("点检事项名称或版本无效。");
+  return { name, revision: raw.revision, items: normalizeInspectionItems(raw.items, false, errors) };
+}
+
+function normalizeInspectionItems(items, answers, errors) {
+  if (!Array.isArray(items) || !items.length || items.length > 30) {
+    errors.push("点检需要 1–30 个检查项。");
+    return [];
+  }
+  return items.map((item, index) => {
+    const question = clean(item?.question);
+    const standard = clean(item?.standard);
+    if (!question || question.length > 300 || standard.length > 1500) errors.push(`第 ${index + 1} 项问题或标准无效。`);
+    const photos = (field, max) => {
+      const source = item?.[field] ?? [];
+      if (!Array.isArray(source) || source.length > max) { errors.push(`第 ${index + 1} 项照片数量无效。`); return []; }
+      return source.map((photo) => {
+        if (typeof photo?.id !== "string" || !/^[a-f0-9]{64}$/.test(photo.id) || typeof photo.note !== "string" || photo.note.length > 500) errors.push(`第 ${index + 1} 项照片编号或备注无效。`);
+        return { id: photo?.id, note: photo?.note };
+      });
+    };
+    const value = { question, standard, referencePhotos: photos("referencePhotos", 1) };
+    if (!answers) return value;
+    const answer = clean(item?.answer);
+    const status = item?.status;
+    if (!["normal", "abnormal"].includes(status) || answer.length > 2000) errors.push(`第 ${index + 1} 项请选择正常或异常，观察记录最多 2000 字。`);
+    return { ...value, status, answer, photos: photos("photos", 3) };
+  });
+}
+
+export function recordMaintenanceWork(state, schedule, input) {
+  const asset = findRow(state, "assets", schedule.assetId);
+  if (schedule.archivedAt || schedule.status !== "Active" || !asset || asset.archivedAt) {
+    return result(["维护计划或设备已停用。"], null, 409);
+  }
+  const open = activeRows(state, "workOrders").filter((work) => work.preventiveScheduleId === schedule.id && !["Completed", "Cancelled"].includes(work.status));
+  const current = open[0];
+  const dueDate = current?.dueDate || schedule.nextDueDate;
+  const today = todayIso(state);
+  const completedDate = clean(input.completedDate);
+  const resolution = clean(input.resolution);
+  if (open.length > 1 || !dueDate || dueDate !== input.dueDate || (schedule.lastDueDate || "") !== input.lastDueDate ||
+      (schedule.planVersion || schedule.updatedAt || schedule.createdAt) !== input.planVersion) {
+    return result(["当前任务已变化或已登记，请刷新后重试。"], null, 409);
+  }
+  const reportError = maintenanceReportError(state, completedDate, resolution, today);
+  if (reportError) return result([reportError]);
+  if (schedule.lastDueDate && completedDate < schedule.lastDueDate) {
+    return result([`实际维护日期不能早于此计划上次完成日期（${schedule.lastDueDate}）。`]);
+  }
+  if (schedule.lastDueDate === completedDate && dueDate > completedDate) {
+    return result([`此计划已在 ${completedDate} 完成过一次。下一次计划日期是 ${dueDate}。同一天额外做的维护可以登记为临时维护。`]);
+  }
+  const technician = clean(input.technician) || state.session.userName;
+  const fields = {
+    status: "Completed", technician, startedDate: completedDate, completedDate, resolution,
+    maintenancePlanVersion: schedule.planVersion || schedule.updatedAt || schedule.createdAt,
+    images: input.images ?? []
+  };
+  const nextDueDate = schedule.planMode === "date" ? dueDate : nextRecordedMaintenanceDate(schedule, completedDate);
+  if (current) {
+    const candidate = validateEntity(state, "workOrders", fields, { ...current, maintenancePlanVersion: fields.maintenancePlanVersion });
+    if (!candidate.ok) return candidate;
+    Object.assign(current, candidate.value, { updatedAt: nowIso() });
+    addActivity(state, "completed maintenance work", "workOrders", current.id, { number: current.number });
+  } else {
+    const created = createEntity(state, "workOrders", {
+      ...fields, title: schedule.name, assetId: asset.id, preventiveScheduleId: schedule.id,
+      workType: "Preventive", priority: "Medium", requester: state.session.userName,
+      requestedDate: completedDate < dueDate ? completedDate : dueDate, dueDate,
+      estimatedHours: 0, downtimeHours: 0
+    }, { allowPlannedStatus: true, maintenanceReport: true });
+    if (!created.ok) return created;
+  }
+  schedule.planVersion ||= fields.maintenancePlanVersion;
+  schedule.lastDueDate = completedDate;
+  schedule.nextDueDate = nextDueDate;
+  if (schedule.planMode === "date") schedule.status = "Retired";
+  schedule.updatedAt = nowIso();
+  return result([], shapeState(state), current ? 200 : 201);
+}
+
+export function recordAdHocMaintenance(state, assetId, input) {
+  const asset = findRow(state, "assets", assetId);
+  if (!asset || asset.archivedAt) return result(["请选择在用设备。"], null, 409);
+  const completedDate = clean(input.completedDate);
+  const resolution = clean(input.resolution);
+  const reportError = maintenanceReportError(state, completedDate, resolution);
+  if (reportError) return result([reportError]);
+  return createEntity(state, "workOrders", {
+    assetId, title: "临时维护", workType: "Preventive", priority: "Medium", status: "Completed",
+    requester: state.session.userName, technician: clean(input.technician) || state.session.userName,
+    requestedDate: completedDate, dueDate: completedDate, startedDate: completedDate, completedDate,
+    resolution, estimatedHours: 0, adHocMaintenance: true, images: input.images ?? []
+  }, { allowPlannedStatus: true, maintenanceReport: true });
+}
+
+export function recordHistoricalMaintenance(state, schedule, input) {
+  const date = clean(input.completedDate);
+  const requestId = clean(input.requestId);
+  if (!schedule || schedule.archivedAt) return result(["请选择有效的维护事项。"]);
+  if (!/^[a-zA-Z0-9-]{16,80}$/.test(requestId)) return result(["补录请求标识无效，请重新打开表单。"]);
+  const existing = state.workOrders.find(row => row.backfillRequestId === requestId);
+  if (existing) {
+    if (existing.preventiveScheduleId !== schedule.id || existing.completedDate !== date || existing.resolution !== clean(input.resolution)) return result(["此请求已保存，请核对已有记录。"], null, 409);
+    return result([], shapeState(state));
+  }
+  const error = maintenanceReportError(state, date, clean(input.resolution));
+  if (error) return result([error]);
+  if (activeRows(state, "workOrders").some(row => row.assetId === schedule.assetId && row.preventiveScheduleId === schedule.id && row.completedDate === date && row.status === "Completed")) return result(["该设备、维护事项和日期已有维护记录，请先核对，避免重复补录。"], null, 409);
+  return createEntity(state, "workOrders", {
+    assetId: schedule.assetId, preventiveScheduleId: schedule.id, title: schedule.name,
+    workType: "Preventive", priority: "Medium", status: "Completed", requester: state.session.userName,
+    technician: clean(input.technician) || state.session.userName, requestedDate: date, dueDate: date, startedDate: date, completedDate: date,
+    resolution: clean(input.resolution), estimatedHours: 0, images: input.images || [],
+    maintenancePlanVersion: schedule.planVersion || schedule.updatedAt || schedule.createdAt,
+    historicalBackfill: true, backfillRecordedBy: state.session.userName, backfillRequestId: requestId
+  }, { allowPlannedStatus: true, maintenanceReport: true });
+}
+
+function maintenanceReportError(state, completedDate, resolution, today = todayIso(state)) {
+  if (!validDate(completedDate)) return "请选择有效的实际维护日期。";
+  if (!resolution) return "请填写至少一项实际维护内容。";
+  if (completedDate > today) return `实际维护日期不能选未来。工作区今天是 ${today}（${state.workspace.timezone || "UTC"}）。`;
+  return "";
+}
+
+function nextRecordedMaintenanceDate(schedule, completedDate) {
+  const count = Number(schedule.intervalCount);
+  const unit = schedule.intervalUnit;
+  if (!count || !unit) return addDays(completedDate, Number(schedule.intervalDays));
+  if (unit === "day" || unit === "week") return addDays(completedDate, count * (unit === "week" ? 7 : 1));
+  const date = new Date(`${completedDate}T12:00:00Z`);
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + count * ({ month: 1, quarter: 3, year: 12 }[unit] || 1));
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return date.toISOString().slice(0, 10);
 }
 
 const maintenanceDetailKeys = ["component", "planMode", "intervalCount", "intervalUnit", "recommendedPeople", "estimatedMinutes", "steps", "tools", "consumables", "safetyNotes", "acceptanceCriteria", "videoUrl"];
@@ -308,8 +515,29 @@ export function archiveEntity(state, collectionKey, id) {
   return result([], shapeState(state));
 }
 
+export function purgeAsset(state, asset, input) {
+  if (!asset?.name || input?.name !== asset.name || input.assetTag !== asset.assetTag)
+    return result(["设备名称或资产标签不匹配，请重新确认。"], null, 409);
+  const counts = assetRemovalCounts(state, asset);
+  if (Object.keys(counts).some(key => counts[key] !== input.counts?.[key]))
+    return result(["关联数据已变化，请刷新后重新确认。"], null, 409);
+  const deletedAt = nowIso();
+  const logged = new Set(state.activity.map(event => event.entityType + ":" + event.entityId));
+  for (const key of Object.keys(counts)) {
+    if (key === "inspectionItems") continue;
+    state[key] = state[key].filter(row => {
+      if (row.assetId !== asset.id) return true;
+      if (logged.has(key + ":" + row.id)) addActivity(state, "deleted with asset", key, row.id, { assetId: asset.id, deletedAt });
+      return false;
+    });
+  }
+  state.assets = state.assets.filter(row => row.id !== asset.id);
+  addActivity(state, "deleted asset", "assets", asset.id, { name: asset.name, assetTag: asset.assetTag, counts, deletedAt });
+  return result([], shapeState(state));
+}
+
 export function deleteEntity(state, collectionKey, id) {
-  if (!['parts', 'assetSpareParts'].includes(collectionKey)) {
+  if (!['parts', 'assetSpareParts', 'repairRecords'].includes(collectionKey)) {
     return result(['Permanent deletion is not supported for this record type.'], null, 405);
   }
   const collection = getCollectionConfig(collectionKey);
@@ -328,6 +556,9 @@ export function deleteEntity(state, collectionKey, id) {
     state.assetSpareParts = (state.assetSpareParts || []).filter((link) => link.partId !== id);
     state.parts.splice(index, 1);
     addActivity(state, 'deleted part', 'parts', id, { sku: row.sku, name: row.name, removedAssetLinks: linkedAssets, deletedAt: timestamp });
+  } else if (collectionKey === 'repairRecords') {
+    state.repairRecords.splice(index, 1);
+    addActivity(state, 'deleted repair record', 'repairRecords', id, { title: row.title, assetId: row.assetId, deletedAt: timestamp });
   } else {
     state.assetSpareParts.splice(index, 1);
     const part = (state.parts || []).find((item) => item.id === row.partId);
@@ -446,7 +677,7 @@ export function exportSnapshot(state) {
       operationKey: effectiveOperationKey(workOrder.id, usage, index)
     }));
   }
-  return { ...snapshot, exportedAt: nowIso(), product: APP_CONFIG.slug, schemaVersion: 2 };
+  return { ...snapshot, exportedAt: nowIso(), product: APP_CONFIG.slug, schemaVersion: 3 };
 }
 
 export function importSnapshot(state, snapshot) {
@@ -470,6 +701,27 @@ export function importSnapshot(state, snapshot) {
 }
 
 function normalizeField(field, raw, currentCollection, state, errors, existing = null, options = {}) {
+  if (field.type === "inspectionTemplate") return normalizeInspectionTemplate(raw, errors);
+  if (field.type === "inspectionAnswers") return Array.isArray(raw) && !raw.length ? [] : normalizeInspectionItems(raw, true, errors);
+  if (field.type === "repairImages") {
+    if (raw === undefined || raw === null || raw === "") return [];
+    if (!Array.isArray(raw)) {
+      errors.push(`${field.label} must be an array.`);
+      return [];
+    }
+    if (raw.length > 8) errors.push(`${field.label} supports no more than 8 images.`);
+    return raw.slice(0, 8).map((image, index) => {
+      if (!image || typeof image !== "object" || Array.isArray(image)) {
+        errors.push(`${field.label} image ${index + 1} must include an image and a note.`);
+        return { src: "", note: "" };
+      }
+      const src = typeof image.src === "string" ? image.src.trim() : "";
+      const note = typeof image.note === "string" ? image.note.trim() : "";
+      if (!src || !isSafeImageReference(src)) errors.push(`${field.label} image ${index + 1} is invalid or exceeds 5 MB.`);
+      if (typeof image.note !== "string" || note.length > 500) errors.push(`${field.label} image ${index + 1} note must be 500 characters or fewer.`);
+      return { src, note };
+    });
+  }
   if (field.type === "professionalParameters") {
     if (raw === "" || raw === null || raw === undefined) return [];
     if (!Array.isArray(raw)) {
@@ -584,10 +836,13 @@ function validateDomainRules(state, collectionKey, value, existing, errors) {
   if (collectionKey === "assets" && value.installDate && value.warrantyDate && value.warrantyDate < value.installDate) {
     errors.push("Warranty date cannot precede the installation date.");
   }
+  if (collectionKey === "repairRecords" && value.repairDate && value.repairDate < value.reportedDate) {
+    errors.push("Repair date cannot precede the reported date.");
+  }
   if (collectionKey === "workOrders") {
     if (value.requestedDate && value.dueDate && value.dueDate < value.requestedDate) errors.push("Due date cannot precede the requested date.");
     if (value.completedDate && value.startedDate && value.completedDate < value.startedDate) errors.push("Completed date cannot precede the started date.");
-    if (value.status === "Completed" && (!(Number(value.actualHours) > 0) || !clean(value.resolution))) errors.push("Completed work requires labor hours and resolution notes.");
+    if (value.status === "Completed" && ((!value.maintenancePlanVersion && !value.adHocMaintenance && !(Number(value.actualHours) > 0)) || !clean(value.resolution))) errors.push("Completed work requires labor hours and resolution notes.");
     if (value.status === "Cancelled" && !clean(value.resolution)) errors.push("Cancelled work requires a cancellation reason.");
   }
   if (collectionKey === "preventiveSchedules") {
@@ -598,6 +853,10 @@ function validateDomainRules(state, collectionKey, value, existing, errors) {
   }
   if (collectionKey === "inspections" && ["Conditional", "Fail"].includes(value.result) && !clean(value.failedChecks)) {
     errors.push(`${value.result} inspections require failed-check details.`);
+  }
+  if (collectionKey === "inspections" && value.inspectionAnswers.length &&
+      value.result !== (value.inspectionAnswers.some((item) => item.status === "abnormal") ? "Fail" : "Pass")) {
+    errors.push("点检结论必须和项目结果一致。");
   }
   if (collectionKey === "assetSpareParts") {
     const duplicate = activeRows(state, "assetSpareParts").find((row) => row.id !== existing?.id && row.assetId === value.assetId && row.partId === value.partId);
@@ -823,11 +1082,11 @@ function advancePreventiveSchedule(state, schedule, completedDate) {
 function validateSnapshot(snapshot) {
   if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return result(["Import must be a JSON object."]);
   if (snapshot.product !== APP_CONFIG.slug) return result([`Import must declare product ${APP_CONFIG.slug}.`]);
-  if (![1, 2].includes(snapshot.schemaVersion)) return result(["Import schemaVersion must be 1 or 2."]);
+  if (![1, 2, 3].includes(snapshot.schemaVersion)) return result(["Import schemaVersion must be 1, 2 or 3."]);
   if (!validTimestamp(snapshot.exportedAt)) return result(["Import exportedAt must be a valid ISO timestamp."]);
   if (!snapshot.workspace || typeof snapshot.workspace !== "object") return result(["Import is missing workspace settings."]);
   const errors = [];
-  for (const key of collectionKeys()) if (!Array.isArray(snapshot[key]) && !(key === "assetSpareParts" && snapshot[key] === undefined)) errors.push(`Import must include a ${key} array.`);
+  for (const key of collectionKeys()) if (!Array.isArray(snapshot[key]) && !((key === "assetSpareParts" || (key === "repairRecords" && snapshot.schemaVersion < 3)) && snapshot[key] === undefined)) errors.push(`Import must include a ${key} array.`);
   if (!Array.isArray(snapshot.activity)) errors.push("Import must include an activity array.");
   else if (snapshot.activity.length === 0) errors.push("Import activity must contain at least one durable event.");
   if (snapshot.permissionProfiles !== undefined) {
@@ -1113,7 +1372,7 @@ function validateActivity(input, state) {
   const errors = [];
   const ids = new Set();
   const deletedTargets = new Set(input
-    .filter((event) => ["deleted part", "removed part from asset"].includes(event?.action) && validTimestamp(event?.metadata?.deletedAt))
+    .filter((event) => ["deleted asset", "deleted with asset", "deleted part", "removed part from asset", "deleted repair record"].includes(event?.action) && validTimestamp(event?.metadata?.deletedAt))
     .map((event) => `${event.entityType}:${event.entityId}`));
   const value = input.map((event, index) => {
     const prefix = `activity/${index}`;

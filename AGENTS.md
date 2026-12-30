@@ -2,6 +2,8 @@
 
 This file is the persistent working context for future development sessions. Read it before changing the project, then update it when architecture, invariants, or product decisions change.
 
+After completing a feature update or bug fix, add a short dated entry to `CHANGELOG.md` describing the changes a user would notice.
+
 ## Product direction
 
 MaintainStuff is being adapted into a Chinese-language equipment maintenance system. The target workflow is narrower than the original general-purpose CMMS and should favor low secondary-development and maintenance cost.
@@ -144,7 +146,7 @@ Any schema change must include normalization/migration for existing `intervalDay
 - The maintenance-item detail includes an `编辑` action for authorized users. It reuses the nested creation editor, pre-populates the current schedule and structured details, preserves existing per-step image paths, and saves through `PATCH /api/preventiveSchedules/:id` before returning to the same device's maintenance workspace.
 - Existing recurrence workflows still consume the compatibility `intervalDays` field. The UI stores both explicit calendar units and a derived day value until recurrence arithmetic is migrated to true day/week/month/quarter/year handling.
 - Spare-part creation and editing use one bilingual form from both the global parts page and the device-scoped spare-parts workspace. The device entry adds only usage location, installed quantity, recommended quantity, and device-specific notes; it does not use a separate part selector form.
-- Browser-selected spare-part and maintenance-step images currently create a high-quality WebP preview inside the self-contained JSON workspace: accept JPEG/PNG/WebP/HEIC/HEIF sources up to 15 MB, preserve as much fine text and dimensional detail as practical by resizing the longest edge to at most 3200 px, encode from about 94% quality, target roughly 3 MB, and reject previews above 5 MB. Do not reintroduce the former aggressive 1600 px / 600 KB limit. HEIC/HEIF decoding is capability-based: Safari 17+ supports it natively; browsers that cannot decode the selected source must show a precise compatibility message. When external media storage is introduced, retain the original file and generate separate thumbnail/preview derivatives rather than placing originals in JSON. Each maintenance step supports at most eight images.
+- Browser-selected spare-part, repair, and maintenance-step images create a high-quality WebP preview inside the self-contained JSON workspace: accept JPEG/PNG/WebP/HEIC/HEIF sources up to 50 MB, including originals over the former 15 MB limit; resize the longest edge to at most 3200 px, encode from about 94% quality, target roughly 3 MB, and reject previews above 5 MB. Do not reintroduce the former aggressive 1600 px / 600 KB limit. HEIC/HEIF decoding is capability-based: Safari 17+ supports it natively; browsers that cannot decode the selected source must show a precise compatibility message. When external media storage is introduced, retain the original file and generate separate thumbnail/preview derivatives rather than placing originals in JSON. Each maintenance step supports at most eight images. Existing maintenance-step references may point to missing files; show a missing-image placeholder in the detail and editor, and allow removing each saved reference before saving the item.
 - Spare-part product images and maintenance/install reference images open in the shared in-app viewer. The viewer supports toolbar zoom, wheel zoom, drag-to-pan at every zoom level including 100%, reset, and touch pinch zoom; these controls must continue to work when local media references are later replaced by COS/OSS URLs.
 
 ## Localization decision
@@ -161,9 +163,16 @@ Any schema change must include normalization/migration for existing `intervalDay
 
 ## Calendar presentation decision
 
+- Inspection records are submitted on demand from the global or device entry. One current template per asset supplies ordered questions, standards and optional reference photos. Each answer records an explicit normal/abnormal choice, optional text and up to three optional photos. A submitted record snapshots its questions, standards and photo references and does not generate a scheduled task. Template edits require `configure:inspectionTemplates`; submissions use `create:inspections`.
+- Inspection photos are stored as content-addressed files beside the workspace JSON in its `.inspection-media` directory. Operational JSON contains photo IDs and notes only. The authenticated photo endpoint checks device scope. Full snapshot export embeds the referenced images for portability and import validates their hashes before updating the workspace.
+
+- On mobile the calendar displays a seven-column month with markers on task dates and a separate list below for the selected day. A task opens its existing detail and registration controls. Both layouts share the same event and overdue rules.
+
+- The sidebar and device inspector open the same maintenance-record view and share the calendar's report form. All three entrances check device scope and separate permissions for today's entry, backfill, edit, and deletion. Editing changes technician, notes, and photos. Deletion archives the completed order and preserves schedule dates. Legacy work-order mutation routes must not bypass these checks.
+
 - Keep month-view date columns at a 120 px minimum and allow the calendar panel to scroll horizontally when an expanded sidebar leaves less room. Collapsing the sidebar should give the calendar the recovered width.
 - Render each maintenance plan as one dark, white-text row with a small left inset, ellipsis on overflow, and the full title in a hover tooltip. Show at most three named plans per date and summarize the remainder as `还有 N 个计划` / `N more plans`.
-- Calendar clicks reuse the maintenance master-detail modal in a date-scoped read mode. Clicking an event opens that date's plans and selects the clicked schedule; clicking the `还有 N 个计划` link opens the same modal and selects the first schedule. The left list includes only plans on that date, and the `添加` action is hidden in this mode while device-scoped maintenance continues to show it.
+- Calendar clicks reuse the maintenance master-detail modal for the chosen date. The selected plan offers `添加维护记录` to users with work-order creation permission and device access. The form saves actual completion date, freeform work notes, optional technician, annotated photos and the current plan revision in a completed work order. It closes any existing open order for that occurrence and advances recurring dates from actual completion, clamping month-based cycles to the last valid day. A completed single-date plan is retired. Version history and older-version lookup are a separate feature.
 
 ## Spare-part deletion decision
 
@@ -213,6 +222,15 @@ For UI work, verify both desktop (about 1280 px) and mobile (about 390 px), chec
 - A server may already be running on port 4221; check before starting another process.
 - This extracted workspace currently has no Git repository metadata available, so do not assume Git rollback or history exists.
 
+## Device repair record decision
+
+- The first repair workflow is retrospective: staff may record a completed or incomplete repair without dispatch, acceptance, or start-work steps. Future dispatch/workflow integration is reserved, not imposed now.
+- Device inspectors open a maintenance-style master-detail repair dialog. The current asset is linked automatically; only its repair records appear. The nested editor supports create and edit, and the detail supports confirmed permanent deletion.
+- Repair records are a separate `repairRecords` collection so legacy preventive work orders remain untouched. A record stores reported date, symptom, optional cause, action, items, technician, repair date, result, and follow-up. Editing descriptive items does not alter part stock.
+- A repair record may include up to eight images, each stored as `{ src, note }` with its own optional 500-character explanation. Reuse the existing high-quality WebP upload/compression and in-app image viewer. The server validates image references, count, and notes for create, edit, and snapshot import; older repair records without images normalize to an empty list. Keep image payloads out of search text.
+- Permission keys are separate from legacy work orders; existing non-owner templates do not receive them automatically. Scope follows the linked asset. Full snapshots use schema version 3 and import versions 1–2 with an empty repair list.
+- The primary navigation includes a repair-record collection page. It reuses the existing searchable, filterable list and the device repair detail/image viewer. Creating from the global page requires choosing an active accessible asset; creating from an asset keeps its implicit link. Editing keeps the existing asset linked. Global create/edit/delete return to the global list; device-scoped actions return to the device repair dialog.
+
 ## Decisions still to make
 
 Before implementation, agree on:
@@ -224,3 +242,26 @@ Before implementation, agree on:
 - Whether automatic task creation happens synchronously on plan creation/completion only, or also includes a startup reconciliation pass for imported/legacy data.
 
 Storage is not an open decision at this stage: retain JSON until observed needs justify a replacement.
+
+## Separate calendars
+- Plan calendar shows pending plans (including overdue unfinished work); history calendar groups non-archived maintenance, inspection and repair records by actual completion/inspection/repair date, never entry timestamp. Repairs without a repair date are omitted. Both reuse desktop/mobile calendar layouts.
+- `view:planCalendar` and `view:historyCalendar` are independent catalog version 6 permissions; existing profiles receive neither automatically. Owner retains access. Calendar access endpoint checks current server identity. These permissions govern calendar views, not the separate record pages or device scopes.
+
+## Page visibility
+- Catalog version 7 adds independent view permissions for assets, maintenance records, inspections, repair records, parts and activity. Desktop navigation and mobile tabs use shared canViewPage, with an allowed landing-page fallback. Settings stays accessible for account controls. View permissions control page access separately from existing mutation permissions and asset scope. Existing profiles are not automatically granted new capabilities.
+- systemOwner is the hidden all-capability authority, never a username or displayed A4/A0 comparison. Owner identities expose the current full permission catalog and hasPermission authorizes future keys without manual grants. Ordinary A4 has no owner privilege. Calendar 401/403 and service failures must use distinct messages.
+
+## Combined date calendar
+- Date calendar includes the same current pending plans as plan calendar plus actual-date historical records. Viewing it requires only view:historyCalendar; independent plan-calendar permission governs its separate page. Completed history uses muted gray and pending plans retain green. Do not forecast extra recurring occurrences.
+- Date clicks reuse the maintenance master-detail workspace with mixed plan/record items; each record reuses its existing detail renderer. Mobile retains list/detail/back behavior.
+
+- Muted historical styling applies only to calendar event chips/date markers. Date-detail navigation retains its original green selection style. Apply calendar-event-recorded explicitly in eventDidMount: the vendored calendar does not propagate event classNames onto the visible role=button element.
+
+## Historical maintenance backfill
+- Maintenance records expose 补档维护记录 only with backfill:maintenanceRecords; the dedicated serialized POST /api/maintenance-records/backfill enforces the same permission and device scope. It records actual past work with immutable backfill attribution and server entry timestamps. Never generate completed work from recurrence alone.
+- Backfills link an existing maintenance item without changing any current task or schedule dates; duplicate active same-item/date records are rejected and request IDs make identical retries idempotent. Metadata is portable via existing snapshot fields and cannot be rewritten through generic edits.
+- The editor preserves entered text, clears occurrence-specific photos when continuing, uses calendar-arithmetic previous cycles with month-end clamp, and allows manual dates. Mini calendar shows only current asset/item records: underline today, pale green date-cell background for maintenance, and larger bold dates for backfills. The calendar panel stays white and the selected item’s cycle is displayed beside its selector. Closing remains available during saving and does not cancel the submitted request.
+
+- Structured inspection edits update observations and results against the original question snapshot and retain its photos. Delete archives the record. Maintenance exports use scoped workspace records and existing work-order export permissions, with Excel XML date and asset filters.
+
+- purge:assets requires asset scope, exact name, tag and matching counts. Remove linked rows including archives, preserving parts and activity.
